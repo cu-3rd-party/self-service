@@ -4,15 +4,12 @@ envs:
   prod:
     zone: xgrm
     quota: {cpu: 1, memory: 1Gi, storage: 1Gi}
-    smtp: {enabled: true, targetEnvPrefix: SMTP_}
     apps:
       web:
         repo: culture/cu-advent
         image: git.cu3rd.ru/culture/cu-advent-web
         tag: initial
         ingress: [{domain: advent.cu3rd.ru, targetPort: 8080}]
-        secrets: {TELEGRAM_BOT_TOKEN: TELEGRAM_BOT_TOKEN, SESSION_SECRET: SESSION_SECRET}
-        variables: {PUBLIC_ORIGIN: PUBLIC_ORIGIN}
         values:
           strategy: Recreate
           replicas: 1
