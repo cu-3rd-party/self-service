@@ -17,7 +17,7 @@ envs:
         secrets:
           BOT_TOKEN: BOT_TOKEN
         values:
-          replicas: 1
+          replicas: 0
           strategy: Recreate
           resources:
             requests:
