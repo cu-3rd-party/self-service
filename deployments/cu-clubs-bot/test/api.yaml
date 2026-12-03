@@ -1,5 +1,5 @@
 repository: culture/cu-clubs-bot
-tag: "6dc454544cd3866961a424296171c2f05e809ab7"
+tag: "0f183fe853a6906844bea3fbf1e0a86ae5b8088c"
 env:
   CU_CLUBS_YANDEX_AUTH_ENABLED: "true"
   CU_CLUBS_YANDEX_CLIENT_ID: "9598dfcea21245669e85db7373b1e3ba"
