@@ -1,5 +1,5 @@
 repository: cu3rd/lmsapi
-tag: 236acbab5cda93263feca015871ace9ba7fac90f
+tag: debfb1f5a82c8747de10122a602589bef9657fe2
 env:
   SWAP_ENABLED: "false"
 sealedEnv: {}
