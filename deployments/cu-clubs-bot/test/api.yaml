@@ -1,6 +1,8 @@
 repository: culture/cu-clubs-bot
 tag: "0a6000e7effee0df5213c5f252bd2bf22fa45d3a"
 env:
+  CU_CLUBS_ADMIN_FORUM_ENABLED: "true"
+  CU_CLUBS_ADMIN_FORUM_CHAT_ID: "-1005839152785"
   CU_CLUBS_YANDEX_AUTH_ENABLED: "true"
   CU_CLUBS_YANDEX_CLIENT_ID: "9598dfcea21245669e85db7373b1e3ba"
   CU_CLUBS_YANDEX_REDIRECT_URI: "https://clubs-api.cu3rd.ru/auth/yandex/callback"
