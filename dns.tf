@@ -51,6 +51,29 @@ resource "cloudflare_dns_record" "app" {
   depends_on = [terraform_data.dns_configuration]
 }
 # Запись создана вручную до перевода бота в self-service. После первого apply блок можно убрать.
+# Прежние бекенды расширения на xmsk; записи созданы вручную, теперь их
+# обслуживает lmsapi (grm). После первого apply блоки можно убрать.
+import {
+  to = cloudflare_dns_record.app["lms.exams.cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/331a8ead440eb8ef80f19aef94845169"
+}
+import {
+  to = cloudflare_dns_record.app["lms.swap.cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/be69767b4d6406a8ad78cddb138ba245"
+}
+import {
+  to = cloudflare_dns_record.app["lms.workshop.cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/f05a1408810edcad20ba77aa9c5910ab"
+}
+import {
+  to = cloudflare_dns_record.app["api.lms.cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/f969527232d33e742a3f8c686ddbceb5"
+}
+import {
+  to = cloudflare_dns_record.app["feedback.cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/140fd7c6508ca103db26be20edb4ad90"
+}
+
 import {
   to = cloudflare_dns_record.app["bot.root-day.cu3rd.ru"]
   id = "${var.cloudflare_zone_id}/db6fc979e33d5a299af598262b7480d1"
