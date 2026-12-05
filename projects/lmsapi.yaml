@@ -103,3 +103,19 @@ envs:
           resources:
             requests: {cpu: 2m, memory: 16Mi}
             limits: {cpu: 250m, memory: 96Mi}
+      # образ приватный (внутри - конфиденциальная спека LMS API): pull-секрет
+      # cu3rd-private-pull, запечатан под cu3rd-lmsapi-prod/lmsapi-prod-mcp-pull
+      mcp:
+        repo: cu3rd/lmsapi
+        image: git.cu3rd.ru/cu3rd-private/lmsapi-mcp
+        tag: initial
+        ingress:
+          - domain: mcp.lmsapi.cu3rd.ru
+            targetPort: 8086
+        values:
+          replicas: 1
+          probes: {path: /api/v1/health}
+          sealedPullSecret: AgCRMXiJgFAnneiR3REU8m/OJDyvXG0f0K/TqjEP6SytBi3wQ0YTzlCYQMFJust6IKtkQtX/q2chrPAmVdmsgw8wwF8YG4TxTauix/KwP+c+zLoB0uqqSemLD0x5WEUMofCElE56NUg+1gA/6NZvLCo8Ye4eI+5dDvfm7468jPISsy8hM//kHEP7sluU19cANp2sWoSuIl/ttnOv7zbPHV22tttq1uu069u/KTl2heQ5va/tgWTUTw4kNipenUE+kYEiYhRCamZEJDS28seWZG2VD2gryTzvcd11Qxnyvf/f3TfvLS+tyPfOameNjzwGXxRHeNJ1BuSQDv+jDPPpq1AUsS1MgFERSDn/NOmeW6T9diF2edAViOI6F3JWCCvSXDE/IbfrRHXrWa6/f2VE86YaJHOkakjLXQ1/c6e3D1PQpbGl1QXqPQUfQTG5cpTAO2ql6cCF3/G8bcioCsPgw8ORYFmTc4hQWDkOvfTNV6qnvfGlN0Z5IXwfEVdgole8xlf7KBpAbpOLCs+pYUPNf6XAEelmIaKtUhOYyjjgHbQDRKgTmY1y4hEYwwMewUj6kJC05Bz2vYismJaVoaHPzNEachU4MkKjOcYDpm9T3uBfu76iBzhJH/qqLkhVcwJzS9UFZxPjzez4wZamylhi67VC1NPnTNBmYZYMm++RxWdvAoN1fyj5K3lUhUVtNfu8h7ddFlnABj49BzRWQARNNYtQFK64GsdwUu6aycNgSvkzl1Evsye1KtP53z2mQ8RLOo3K44ejUp6xPzTGSO3O8zqAWu48MEdslIyBT2+kIoLGEPBHdju2xqk3CXBZPz5UrMkfWm7i7zo45V+5V9UF5d71Cr1fVsLp/FOqUS1TCvh8ZmmlzHufF6WkxJailPI2J/lALpVQ35rZ+aBeqICA77ONvtYYv/hs3eUS6n7e5bA966sd0hZnp5ywDc9Xj/uFOu6Y8RAG7zkE3x9xvFw=
+          resources:
+            requests: {cpu: 2m, memory: 16Mi}
+            limits: {cpu: 250m, memory: 64Mi}
