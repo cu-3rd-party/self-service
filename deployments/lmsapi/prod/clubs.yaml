@@ -1,5 +1,5 @@
 repository: cu3rd/lmsapi
-tag: 9204fda4acb528c00b8ee90ca395d530f147de93
+tag: 236acbab5cda93263feca015871ace9ba7fac90f
 env:
   CLUBS_CALENDAR_EVENTS_URL: https://docs.google.com/spreadsheets/d/13wgwaYGiovRIFkboDnmRLfhR44NNNMktuPhdsyi-X48/export?format=csv&gid=2091647137
   CLUBS_REGULAR_EVENTS_URL: https://docs.google.com/spreadsheets/d/13wgwaYGiovRIFkboDnmRLfhR44NNNMktuPhdsyi-X48/export?format=csv&gid=1204464627
