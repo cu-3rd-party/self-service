@@ -58,6 +58,9 @@ envs:
           WORKSHOP_ADMIN_SECRET: WORKSHOP_ADMIN_SECRET
         values:
           replicas: 1
+          # образ debfb1f собран с WORKDIR /home/nonroot: без явного DATA_DIR
+          # картинки уходят мимо тома /data
+          env: {WORKSHOP_DATA_DIR: /data}
           # картинки тем на локальном томе: две копии одновременно его не делят
           strategy: Recreate
           probes: {path: /api/v1/health}
@@ -96,6 +99,7 @@ envs:
             targetPort: 8085
         values:
           replicas: 1
+          env: {FEEDBACK_DATA_DIR: /data}
           strategy: Recreate
           probes: {path: /healthz}
           persistence:
