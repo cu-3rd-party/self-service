@@ -61,8 +61,11 @@ envs:
           # картинки тем на локальном томе: две копии одновременно его не делят
           strategy: Recreate
           probes: {path: /api/v1/health}
+          # образ debfb1f собран с WORKDIR /home/nonroot и относительным
+          # DATA_DIR=data, поэтому том монтируется туда; после перевыкатки
+          # свежего образа (WORKDIR убран) вернуть /data
           persistence:
-            data: {path: /data, size: 5Gi}
+            data: {path: /home/nonroot/data, size: 5Gi}
           resources:
             # публикация - до 64 МБ multipart, часть держится в памяти
             requests: {cpu: 5m, memory: 24Mi}
@@ -98,8 +101,9 @@ envs:
           replicas: 1
           strategy: Recreate
           probes: {path: /healthz}
+          # см. комментарий у workshop: тот же WORKDIR в образе
           persistence:
-            data: {path: /data, size: 1Gi}
+            data: {path: /home/nonroot/data, size: 1Gi}
           resources:
             requests: {cpu: 2m, memory: 16Mi}
             limits: {cpu: 250m, memory: 96Mi}
