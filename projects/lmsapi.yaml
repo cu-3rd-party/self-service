@@ -23,6 +23,9 @@ envs:
         ingress:
           - domain: exams.lmsapi.cu3rd.ru
             targetPort: 8081
+          # прежний адрес: выпущенное расширение ходит сюда, DNS переключён на lmsapi
+          - domain: lms.exams.cu3rd.ru
+            targetPort: 8081
         secrets:
           EXAMS_ADMIN_PASSWORD: EXAMS_ADMIN_PASSWORD
         values:
@@ -38,6 +41,8 @@ envs:
         ingress:
           - domain: swap.lmsapi.cu3rd.ru
             targetPort: 8082
+          - domain: lms.swap.cu3rd.ru
+            targetPort: 8082
         variables:
           SWAP_ENABLED: SWAP_ENABLED
         values:
@@ -52,6 +57,8 @@ envs:
         tag: initial
         ingress:
           - domain: workshop.lmsapi.cu3rd.ru
+            targetPort: 8083
+          - domain: lms.workshop.cu3rd.ru
             targetPort: 8083
         secrets:
           WORKSHOP_ADMIN_PASSWORD: WORKSHOP_ADMIN_PASSWORD
@@ -80,6 +87,12 @@ envs:
           - domain: feedback.lmsapi.cu3rd.ru
             targetPort: 8084
             paths: [/api/v1/events, /events]
+          - domain: feedback.cu3rd.ru
+            targetPort: 8084
+            paths: [/api/v1/events, /events]
+          # прежний адрес мероприятий клубов
+          - domain: api.lms.cu3rd.ru
+            targetPort: 8084
         variables:
           CLUBS_CALENDAR_EVENTS_URL: CLUBS_CALENDAR_EVENTS_URL
           CLUBS_REGULAR_EVENTS_URL: CLUBS_REGULAR_EVENTS_URL
@@ -95,6 +108,9 @@ envs:
         tag: initial
         ingress:
           - domain: feedback.lmsapi.cu3rd.ru
+            targetPort: 8085
+          # прежний адрес формы; /api/v1/events и /events уходят в clubs (выше)
+          - domain: feedback.cu3rd.ru
             targetPort: 8085
         values:
           replicas: 1
