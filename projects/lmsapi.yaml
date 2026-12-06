@@ -43,6 +43,8 @@ envs:
             targetPort: 8082
           - domain: lms.swap.cu3rd.ru
             targetPort: 8082
+        secrets:
+          SWAP_INTERNAL_TOKEN: LMSAPI_INTERNAL_TOKEN
         variables:
           SWAP_ENABLED: SWAP_ENABLED
         values:
@@ -130,6 +132,12 @@ envs:
         ingress:
           - domain: mcp.lmsapi.cu3rd.ru
             targetPort: 8086
+        variables:
+          # smart-инструменты: соседние сервисы по внутренним адресам кластера
+          MCP_EXAMS_URL: MCP_EXAMS_URL
+          MCP_SWAP_URL: MCP_SWAP_URL
+        secrets:
+          MCP_INTERNAL_TOKEN: LMSAPI_INTERNAL_TOKEN
         values:
           replicas: 1
           probes: {path: /api/v1/health}
