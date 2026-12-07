@@ -1,0 +1,210 @@
+# MC-сеть (1.8.8 + velocity) на ноде home: hostNetwork (сырые порты 25565/25570-25578,
+# voice UDP 24454-24462), данные серверов — hostPath /mnt/NVME/mc-network/<app> (UID 10001
+# пишет без chown). Диск > квоты PVC, поэтому тома не в чарте. Образ: git.cu3rd.ru/mineclub/mc-network
+# (Java 8 + Java 25, выбор инстанса через MC_INSTANCE из Actions-переменных).
+name: mc-network
+team: sre
+envs:
+  prod:
+    zone: home
+    quota: {cpu: 20, memory: 20Gi, storage: 128Mi}
+    apps:
+      lobby:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_LOBBY: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/lobby, mountPath: /srv}
+          sealedPullSecret: AgBKL7vvzhTcIn4PpUbzdJbopIQSY0qXQvHnyyojBUcl4u5QP7hx57XvNcVRJyvtQV3Nw0JtHGXCc5d6k623zq30WwWkOgS63AIwt4XipGt4TXX5SpF764gWyba3NwQ5zq/UIt5TqA3H6dxK+ToDM46XLvcqvb0OxiABUguZ83kHy8tQ28QBH1bZg+BLPJ4+crAz/EW3iR08njHEqRD2GyhRMnsPtIMMH5mzwPM9NzPwKwAKOPlJBocO49jSxmX8a+G3/wvWfixTVezI8q3wUhMNCPkriPacz/OIwHOzWpE5avkQZOE32tEe/+1ZO4Z0kbDzOgl6s0309+HdsxJRYiZxSDsdpuO2p0BVLqkaqhjqFkkn1Q0PoQhO8pU3odmy+YArHVqyg+p4FWfuNxjZSSZGjoMURa9Tzm1WxqtQVxxrXkKRQhmhKhyGxBRRaSiUkcGOVeM5XQ0i0Jornb8DPhVYHwef5V0Xip3v629ksMy68VLAAtJgYJysNqUG8j6j1ojYESk4sQiHwRi51iaT7nvGN8Xwj9XHN8bBtcjWU+GQxQ6c8FIgz1v/+YIvQ18GIc+KY7A6WcV5mdfWh83yy5j878GERHBD3D3Km2jNm5uOf3U7dkiiwPl7eQBHSS9Syk/1afIptb0B02nNgDr97GJta+7lOML2EGLSm0x/7fwuWRq7nmT0uwwfgdnNJA5VzewxrylIyxONAoVEYjhwKB2jgxPbw/RVQvLNnBKQsSGG2PK2n0zpXuWMM70QgmHLZLJGNVHZtcPD9/CgKC87AMDuJd+lJ5POHb1nAdlp4yxkr5KhQnFacYJi09HxsazrUN0yfN3K36Au5MkypawSP+4DP/QIzHzJSILPWkafFauZk9aLmfobSszrMfsd6v5NImzIqFVMGyCLzNZfZSnF2JZFghY1J5V1k4h8hiLrfwb3pyMyBKCBqMq7
+          resources:
+            requests: {cpu: 100m, memory: 2Gi}
+            limits: {cpu: 2, memory: 2Gi}
+
+      original:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_ORIGINAL: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/original, mountPath: /srv}
+          sealedPullSecret: AgAZYqs8e3Gs4w7/R5/TgqjIWYfQ6Wm8udb3jb+H6T+SZTUQD8pDXTnKIVZhaqg+55kZ+wIemr/YC6wuyF34melEtwrk4zYKsHmhMgnLwe6a2J/l9/bqustxxxdHT7nuSa4LcQwwMnC9mWC2+T8keTdZ9QWi2lOt8gqYH0kYjJHlXkbuzSO93Psx6mVan4yQL0dz9qeEUJO2jasSuqDEh31akcw1OTGQ/5m/2ttJj9wGS96uk7uc9oZAJslR4oWLNLTazVDOwfHtoewdOuvi2ldemApDDd8EOoMqneaYLaxS7e3OzEH7jXMUE5jKJ87d4XGNX8ilUnbgvZ4qe8tDtrbNuXsJSwa7VZkE7EbKmgAmPBlFMXjktuBonTyJxZpuhfIRi7rYfeR+KkKPHJBPnjUpeAJshzu12kjLk5Qy8aO5YSAC9RFmCexPN5POc6/GEZT0PJMGm7/jZg2yCNKEm5W6w94vy+rGsBjnTl2jObnmSwb4ANeAnnzz3j/uL2iWr46se8WplIbhFLFOKcFdLTrA3qcU02zXFSuApUtiQ9gdidgBHw2zTO4AqHc8wT/5ulOjYnDYdCKJx7NVXX3kNbT9scTG0xWIno3WoEQDeUrLGwzfVhOBRr5AzvduAoL97+4YIsc+NAzV4L+951PD3hlKMkW+QTT7y7Vgk8moCrZI/hi/XIOCEKDM+7NiG7uHiEhQ1Imt+FF8lucZKWZswsaajgNQpC3+3BggGwLdH84im6AJSfANH4BeHuIXPUuYHhiU67NIYEVi6fCZLFaiNDU8zU4U9nnr9+UDa5l+6xUen+rJdwx7gN13jFPZ9dUVk2ASuE/xDgTi0Mbk+WLZtbtnkbJ0IXZv5/6LxejOBKIWxg0AxduZ9L/UgW2CSi9pijhdvvWGA4MOBqGs+IELZ6yzqqv9zwZEnl8qt/bLJOVpNr681gDJabzL
+          resources:
+            requests: {cpu: 100m, memory: 2Gi}
+            limits: {cpu: 2, memory: 2Gi}
+
+      crystalwars:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_CRYSTALWARS: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/crystalwars, mountPath: /srv}
+          sealedPullSecret: AgCmdonDLgh1GGOZ25GJwVvMUTUCoubqptxqfyZQcy+tKXiiYnwOwnqO8Mj9+0ngW4nfanOPrY24/6BPvJS/GTOgsZOVwjosfrsEDkXJ17dgPLhqKSr1Z2mFeDgCbHtkmgHx0EAlACIb/tvH045AcBBpF5xZCewodmJYIPukFsumrqGXcpYXxxc5IsszVC0P0wSegbs+KA/2M5SVmZ194cg3QT3Q/8ykcHjCCfdQj5EyYq6K0lCaL7j6y9QQ7HVwWaMuGVw7ZVb7KekFDtFqiQ2C3AlzkwVf0oHhy0C1SjxEd2vSeB7YImsX9GOCdhoXNwk3CIBzMlAkp0cuZBFU22Wb7Z1y8BDDTKMcJerdQWueNWYpZs45T8oynGwZAOvmB861m2FiQkLaxXt72u93zIuG4EmGijhDaL85GPaWkauQz/nqFP028l/lQUV1D6ZQrgVIc+m86p3+lJCRSvi42JGtC2DNDLlGQDQJDgvQTaqpVnj9yqUfY3pGgy944oNpISdIm0V2Q0w2IpGhUj8eXTFsx3ytxjt7+atnsig4JXfDf9F/QKX+k4nSgxXc3aX4gvMQA7A3WluKGa0TDBH3eJ51bQDVjUjkxyxuxu0eeO3cdHQKmdNM/kgRlsjD9DcmcstwtQFpnAgL+0V5PQbhKKW53OaPHXEIIGBw6TU/IokSF0QA1PJ1KBe7RfuyHWV09wwZjpYhCWz4FW6VtykFeEc1f+QocGuxq9BO8hX8/P7SCxzHxWWR2nwryhBsZk9UNmFhzYHtwIBbZv+BCy3P1oyhsLknlFWMxlpzePRG/jeSamP0IFi0hlJm/8IrseoD3RQoKGlMVtLeq1OEySutnH+KfymRuHwJFCti5Pq28DDs+KjYeZpQt4eYijEjKYVzs4tiTuBqbG3kYO1HntjTF9qfBiOIIrtK9uuFCQ70/in7H8prXpsT+Y88
+          resources:
+            requests: {cpu: 100m, memory: 2Gi}
+            limits: {cpu: 2, memory: 2Gi}
+
+      bwclassic:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_BWCLASSIC: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/bwclassic, mountPath: /srv}
+          sealedPullSecret: AgAwEP5XjsbSRfDW+Ver7FphOHtdUS+yDgE7+qqC+IufF6PtQYdgARFN3ktcbXtinnPKh0KzaMGt9Ukt4xbHR9+rRQ1rKZry14BPucK0LypUBfZKQ1GfSlq8peZX05KOqPCThsP4Q1kK5A0e4/RMJtUBWVshA2mY4Tj9hb/7dvqDqB9buJBpR2yA2/kOz3NMZeMytjXMycjn3Ftr83A+7+k4NQR0H0sPRPMz0VtXby1CRcdKHCEkJjACaeN9Igrnj/UEJhXickeinXaIO42esWMCU3HaEMXN5yqpuVNf3Exc9TKCHHgdmfpEMPxdvvwBwC6p9rPRbza6h2mSapQbQw2zlEaPGsn98mOJncRhQaX44s/wn2kjGAYJrsNuR2WCidDImLj6llY3OLW+2Is3+/pYXOFUuxs33n9Is3iJeu1lWNto+Z+iZy91HAP/GETIqP/mmq85La2jTp5IpZkGgridpIvh94bTI+Xpfge/DP7iLmGUccI731OxkwUy5AQVQ/bUt/eBkW7eRPBmnEd0Bfkd/WOAcLcRIZ1aUNEleYtM0YHYqhkqc9Vyxf8667WXMoVI2L5MT9Bt28kxMwEupnpOS0Uglz4b/8PbJh9qqqVcSqFovJFaU1lHw1oxGMOHddO/4pnmee1TKNuOvv4bzYOBpFGYl9veta/kY4ACN6rSrdBw2f+z+T6E6bcmLfOfhvX9aA1IyxybUnxhkLz80+dLAUv6ZqUgyAvRh8xqwaa1WPpVhO6Bevyl/lJ1xdtMJ/f5iZZpavE8NDj/jDLMWdrTsR+CedHT//DLFBc7req9ZhgAv0J1Rjm2rY00tV/7CGP2jWxGP3CSK9v86efVzBUdyW39BIO4mwTnJvuEJ4g76rQ2ZOsbM64xkeaHYCUnTmVKyNANOxqqMkGrbVwJ88ZaIcl2IPG+s5eOR8g+C6cqWxfxWC41vl9W
+          resources:
+            requests: {cpu: 100m, memory: 2Gi}
+            limits: {cpu: 2, memory: 2Gi}
+
+      swclassic:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_SWCLASSIC: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/swclassic, mountPath: /srv}
+          sealedPullSecret: AgAJNQ+rRS/QRBLDbRY0gH7unpymgsa5UMxqLzb8ggqX6+V48hFu8Hs/UN9gn4Wa1qOor0f7dCWDAFTs/kPQXQFfCRgSF6zs2pnUwrydaBydVLsnj2qfnKCbMvtdXVFCrVno4rrahgMG9+iKnqZXybgu20gOc+QQhhDo9upokH0bmAb5GWsP2UK2pJYCtYfKIjPTnqwAY9FPq16s0KdEIxENEjMfaeyQJz1mBvjhmxXlKGh9WsImjRp5tjfMa3Qx+D/84WobyrRUw4x5E1aYcwVHFf2bJF17Pt6tSIyCjFMZzyKN+1w6rjJAAVU6ul3Go3JAOb3Q4o5DGv433X/32I0XsL4n1ioL0Nk6+JVxQUEUJYWzWwIwu373xOnQ/5m3cUszkr5PvkNPvlBSRFolnH/kQVmMfUs9dh8Rn6HupvCQEFvtpWAAHXs4SHQz4zrNZ5dyMyQe1eN0GzAQKS+tFcbjWSF3Wvgz1dg6d10idEyPMznznsG5Ql88qYDHt+BNGwgJiPYEMtBOHM/Aek3V5pOIQbiXVbeCqhMV0J0TLb2PYQ41ZnU6LttHSQvmHh+WbY0KPWI4K5QX6TFh+m3e4ytT48W2I+xST1w4MK+tb5XS4KSCz4QKAFLZOgTzyDCbYV6Zbq3il4nmmrs5sDtSBjLyXH9EWbBBYt3jg65vAXZrLCGRZf8ccwq6Rq9m4hX8AZlXgkv37pxmi7l5TexmWFOclC51F7f7vCGB+YgCqBVEDYT13xl+z7MjEJSaEK2Z6zzYkrp1JV9mZsbnnEICstklKA2Ytxhj+7qG0tRqQN4Dzeub4nnaMTbfeRMx2qto7cWOuGFxJDZOVCeoo+185teipX6XLv6qX0OxiTj9jvc4bg73dau8QWdVNjP0mLwF1ZE9F9ptoRGEBneusR8oudBPdiksjVyGeuYZnaEeJ1VvPsfaR+P9FzHN
+          resources:
+            requests: {cpu: 100m, memory: 2Gi}
+            limits: {cpu: 2, memory: 2Gi}
+
+      bwc-solo:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_BWC_SOLO: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/bwc-solo, mountPath: /srv}
+          sealedPullSecret: AgBvFN/zaoc3QMK6/rTzE/lwsHNqi2DdcVBoyep9wf+1ellAL/ITZ7lsZrVltM5zWsh09JO7nIs4iQ44OE+4YvJu5ooOyvnQ19st2wzCIg0zGYdyeYWW8eM+NJFrOZdwWIz8izf75s4XB3eUxPmWxTW1nNrd7Yj6StNIEII5He6WE7p2NGACOq7VYK7SgY8Fh8QQvYtDJ8kNiNGyhMoQ5WeY2HyC/vtAubRF/H0hOa5laZ6JyKTkeu7GkHlb/6qXZ9Be2y6ES1zOEnY/jX9RnrhbhQJkuO0iDdPKVlOdQOO38CPU/ekVabAzhiDC9Vd7QewvoXBSs38M2ff/Ih0it+2qlacBQl1aqxBiok1LmaUUM6UQkFNe90Qlg86H2y9HG1y1bb4TZ9F9sr2Z2NKgpUK01xufyUdTP4gU1u8l9pVN1sWK38vawYjrC60J2FYtff+oYkbl00u/xnLfJ/9n9/9/E3qWgJHd4egk0ihLYUCQy5mK4ERAlsdvXBVryb0cRx2ctUltjOxwTj2pNJaxWwC48II8BEs1sfTh+gbDOMyD4d4MPGY+lxdcU7PUJsvSiIR3BWGjR9S1TDV+3yrBsFLI2CSWmrh4pXOa4Jk1nSIFdSQJSKSV5xf+7BMJ6uQzc6fKoTqEUQrtCV4QgQOQjsRiJI6hGybGSH3fEsuZLKx82x6xLDOpxxQJy4hXs9F5amOc1kQ0UQSyYEPFsp8erYjWHFJB9M11PkrmAdiFh8AUT7hHQtYDxjhzsq+kGVd8NXAH5Ek0XfNN/qQJHX4dzIIxE6vE0uQSx5LkbdUhbYZevkFWS604lT9OHldtc7vIQQOsNRcZbuG6XTfL/30zTxut1wriIkEceE5PfihhZsxMnV1ajkgyLEAYzYlyHd0qLjkt/GBSvHQCa2OUHeOCTWOapF+ppDaS6NxuBPKKStkMAAcrS8PQ3iBV
+          resources:
+            requests: {cpu: 100m, memory: 1536Mi}
+            limits: {cpu: 2, memory: 1536Mi}
+
+      bwc-duo:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_BWC_DUO: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/bwc-duo, mountPath: /srv}
+          sealedPullSecret: AgCW9cZXKdgFhplrW317KbA2AUHnOEZBy40r5JjWm5PsKnSmyWcQXwu3WikOQ2HSd+3ae5x1LLo746iWjXwGOVZORFYEhQ9dh1SuLcGI4jXtyrAR6Cav5Zi1l6asitvWtyoFP6KQWbA54hMdIhxndo3t8kMswniheWNOOwA8BnJoXclGdMUvWSGnBH1t3W5vA/PGelC9L4TFI2klXS4QGaI8SzMKivk+JinsVmpOvEGzAYFdvwFKNZ6Po8KROgdGaBy4hFktgG+/IihPx6whPYC+fsPr+TxyuMf7Y9eRgANLNe/urx+stUw/Tnrv2KTMVOL2scbwYu/ApEDYUTUzpfyP23E99nAEQVaMP7qKlGKiS+LW8JBMYSEFQI9M6l2AP7JFN9lajrrE62kVR4YKxUBg+xNhn5aV1qV2F2pO7Qi/meJFBihk/rU3dvm6SQvvXKoD/a/tLuiDyGOkrF5qq7uP/8HsgNcQA1BuOcmJ4RyXbHDB8DVZKlUG0tr8oClwd4AVnlNrl9Bc7CzinLvqPjsbmJtFw+HWfdqsV+2ySrcjZdO4AkTVQ2rEqSpleVoOGdZwYt5vUSzrsfG0GEV8GMN3/4eK/fmzuit5vC1RZiS4dPjubsanLTP/x3veke++rDlCapsVrGj4nh3duCMIt4qePdM+NbcdG7BFyyQ5sNcCm3oi3CD+qHDBp18FJUIf03XlfqVFq1lWdk0E4/7FOh1MGM2ONeqkSOlyBOc6OrUs/mKb/6czJYeCEPvMIqVSbHz2wDgav3HIH1PQryi8a/WziO0mWi2pWduY+PrtD4Kxx6MPCqSBpqGAKYLa55vueq6Kr4hdiNkyN0pW12pteC2olP75WRvOzbNZwJSzyWTZNMYD5gmy8cgUPFy7EJ1uuB8UXIr42G9XGqTHzC/U+c4sZNYtfkl5hP2wSANsrvEmXGtgoWR1Whw7
+          resources:
+            requests: {cpu: 100m, memory: 1536Mi}
+            limits: {cpu: 2, memory: 1536Mi}
+
+      bwc-trip:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_BWC_TRIP: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/bwc-trip, mountPath: /srv}
+          sealedPullSecret: AgCI923b7pchME3cuGyS+sKDque+HH0Q8VpAeyq5tC2TtZl6HttaAZJ4bFeXgs/lox/eHfyS6uwW4cPXkDryEuWWjDxak87xijBzymQgFs7GHcB4IBqK2tIQ+3S7qRplpDKHfqrEK7mRtqUdm1XwQiBQWw1MMRVXSWpDXHIp0R0qX9j5hAxN5C404QPmrebLLj8JfMkI+SO181F81aO/LqSDs0+bx+5JV2vJAI3vnrUusBq99STC0QJC2s6jXjNXynhX4lbGWQBV5DTwtwMLGc0Thk8x7brL1YvxCB0Tz9bqQT9ui98IKKg+yw9Rn9i4F94en+q4/A2iVmQN85a6Jq0lPQvVCrefiFUmDcYNLsxXg9oINrHl4/qAl6cx7IsyqBe9JydAjFbkjyA7tru4WPkm+T70H0ncT2U5BqNG3jvyiEKa68Gs0cqkSoaeoTHDKYKqAkx0izVB2FEB3bXtJeL/ZAzwH2DXtvfC288JeG0dVtLcTkBSnegS2RYsCWNQ8uQp672ep3VGZc8Y2FbKBjqweZMaqMP7uzZkbsEH3OxKh1Pnq8kTtZFZ89vI7wjiu3ue9Rn/gjFSlcJhsnCR1o/yIUc5tcoJzOWEpbV7PLBCvF1auikvd6NeSsiyBr6gjQyKwqcQBqlBVyjU1eDDbeVsfAJ6U2KxOo9SfkUETiGArCu0qQzmafMDilhLhA2Gex4tjgPjHNnIqMtrp+MExa5/loOk7f61eqrkaCyY2S19OQ1+dCwOdphYlY5e3Y50MZJe5zmQXqxBQDzzOxrnS6k4nr/i92K6wPsrVKc4NDd4+RCIcifw9ZvTP2we2QVO5PVhQs2zG/psJhAZWH/6WEHAwrYmTOUBrwzTOjTNMJHGYf/8YOgs0hRYPsh4myoQUzM0sUCQpRMzdudmhEe9fxN/ogPxf4kLz5COAcKl5Qq19gEzmupJA1RY
+          resources:
+            requests: {cpu: 100m, memory: 1536Mi}
+            limits: {cpu: 2, memory: 1536Mi}
+
+      bwc-quad:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_BWC_QUAD: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/bwc-quad, mountPath: /srv}
+          sealedPullSecret: AgAGhXQcwTHJxsykC12tRDzmcI2nIniN/K5brt98xxLTBbLWxkyD8TGDqgHIAhKkIXe0Lyjh5/Xg8eOqdLlG8PAj9QNMPUtrAP5iO/So8KlKDXRMyYOAsJpLhzu1qX26jod9V1/aVMrJKe2xSUtQw9sRobAx9TmWcK1+xnEW+g7Z7pSKMt+M6GeyADWZBUkG+JqqTnP0X7HYvqLSAhbgDzqeGrW3NV9i3XOpv9GhTtrrV+cpuLxqD15HyP8Fpx6bNfd/D13TXDgdKR6s8/NRH8xBm7f3jHfynYTK3VSQ8IqB16IrBLCkivxwItpjKGMQCVxxDHjGw79XOtGqAL/vTzneOmAyTHNCHnJ8CqZvHaVpobXjfY3PjrhKrkkDSaOSwJHf+Y6MA2lzIPtBsN4svQpo12plBK18jBvxa3eAf+eTEzci9XNOZOkMtQGjSRyeA2wfIZMlYTm0p3pPqd3mCaBd84dfP/KO2DWPV9BFLXUvcVhiNH5glWNryfWcyrcX/H/55c+Fq5ceHipMUQPssdegqQ7EMGfe3Ex3vymN4W4tay59Xy00vHAsmOjf5dXOorr0AOMAifqH3wJt+Ic+xY8hSkNLkjlh/E0cFs2Eu+BB2mZSTWWlGYqJHtfnzkOSnkMykAU1ZnGbgEkW066hRso7LmrR57SAkldwSSR2jvcT8dPcSqLyOssbfg6GWeeRCQzBlvR3gaJUONmAKmhYWkn9tBuRyH8h+SNS/pdQNqA+ZcPg22VRJ16vMEBNU+//VKlHxgN2bpQSN84dpRg9FEmjtQarknu9ZyhXd48Fw5wolpr+GvOc/HlJl4IY4Th3vDpa1WYQPorHEY1467QiTZd0hviWsvqzKcea9o0oIvsUOWCF5xswoH6wAi/m9aPMXkKhShXPU+DoK3MLLd8lDUZzkKIk/aGD5XhkQTHmOruokp7jR+ewe1tb
+          resources:
+            requests: {cpu: 100m, memory: 1536Mi}
+            limits: {cpu: 2, memory: 1536Mi}
+
+      velocity:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
+        variables:
+          MCNET_INSTANCE_VELOCITY: MC_INSTANCE
+        values:
+          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/velocity, mountPath: /srv}
+          sealedPullSecret: AgB9danR6h/j2kLPfrLQ1Wko+WttPY9lof6EGpFGizniRQbh+r42+DDmq+GgE10o93kUYZhLfn5aZreAVOngWfAa70JdaSyoTGByUHUKNKDbIMHHzW/g05bAxel961EECsdj8AVVRHDA0Zioix7NgyrPikU8REODYszD7vmuSDxGlmIJ3RmYdJp5SgqL9xuLnzE+v2W/3SokdxW7jdV4L7hKokFjPKwlZDfXnYhr49ZrNqGE9W5jJBiqCV+Nv1I1402RdIFewtGuGXZ7cKFUFq+vstYfTrVLsWb4Q64EWxuHzoqRqHWT/e3LonaNaamV1kQZVs7Jy8iHEJcO68YN2WP8j31sOZkkLbAgtqL6ziWIqW393y37+DQ0sNUan0vMgn4OLzUm+7uFpRFq18DKmG5T0B6mKFTLNgZCKi8FlrM/iZWWausOsvpLR4bLEU9BY+/X0Q1PltlKit/+Q+qV3lOBdxLbygN7399XTqwpenyvyUl9CpTLHXVxCgj4oFK9XH6eUv0G7+bnC8VRtCcXDvKJqaXOOQKwt8S+j1tmt9iq/KOcxFDGm8+AEq1u7HYCDZHwbQFpAPx1zOgJRlPVb7KuAiGj7VVwgZ0ejFdbDgYJXPHAUxk2NeZBOhQt7Cn+krtlF+CJZmF8zOCOfUVRq2J6u21M7/00bSYz53y2zixKDsAX7mKa9FZJQbzMVPmOUCMuZwOIQXPR17nGQwv9sTcW8UvSt+JqaNyG/WS1tWRLXw0VOPQR5j6PoufD4R2g6/dOVmV6u8wCbBTwyIUNgVmqI2gYHlc+xDAPNVRlpmU0358qvLctx6txt/YjRnTNyeNAhwDkllO8DOwozQWedTwBXhkFQPAC+evlkm+MarNtT/RgygK1LYJ5mEqW+VWBGsmfdN19Hy3Jusoe6Zebl4pWgQTIVuzUt4ZOIsIPRmNwoFcEaxF8HGv9
+          resources:
+            requests: {cpu: 100m, memory: 1536Mi}
+            limits: {cpu: 1, memory: 1536Mi}
