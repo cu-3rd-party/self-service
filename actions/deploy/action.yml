@@ -62,5 +62,28 @@ runs:
         SOURCE_EVENT: ${{ github.event_name }}
         SOURCE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
-        validator deploy --root .self-service \
-          --project "$PROJECT" --environment "$ENVIRONMENT" --app "$APPLICATION" --tag "$IMAGE_TAG"
+        # Sibling deliveries of the same CI run merge and move master while this job
+        # runs. Instead of failing the workflow, refetch master and retry.
+        attempt=0
+        until out=$(validator deploy --root .self-service \
+            --project "$PROJECT" --environment "$ENVIRONMENT" \
+            --app "$APPLICATION" --tag "$IMAGE_TAG" 2>&1); do
+          code=$?
+          printf '%s\n' "$out"
+          attempt=$((attempt + 1))
+          if [ "$attempt" -ge 5 ]; then
+            echo "Delivery kept failing after $attempt attempts"
+            exit "$code"
+          fi
+          case "$out" in
+            *"master changed"*|*"HTTP 5"*|*"HTTP 405"*)
+              sleep $((attempt * 5))
+              git -C .self-service fetch --quiet origin master
+              git -C .self-service reset --hard --quiet FETCH_HEAD
+              ;;
+            *)
+              exit "$code"
+              ;;
+          esac
+        done
+        printf '%s\n' "$out"
