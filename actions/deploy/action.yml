@@ -87,3 +87,36 @@ runs:
           esac
         done
         printf '%s\n' "$out"
+    # The check turns green only when the rollout actually landed on the cluster:
+    # the node-side reconciler sets a deploy/<environment> success status on this
+    # commit after `kubectl rollout status` confirms the new replicas are Ready.
+    - shell: bash
+      env:
+        IMAGE_TAG: ${{ inputs.tag }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        REPOSITORY: ${{ github.repository }}
+        SERVER_URL: ${{ github.server_url }}
+        TOKEN: ${{ github.token }}
+      run: |
+        if ! [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "Tag $IMAGE_TAG is not a commit sha; skipping the deployed-on-cluster wait."
+          exit 0
+        fi
+        api="$SERVER_URL/api/v1/repos/$REPOSITORY/commits/$IMAGE_TAG/statuses"
+        echo "Waiting for deploy/$ENVIRONMENT on $REPOSITORY@$IMAGE_TAG..."
+        deadline=$(( $(date +%s) + 25 * 60 ))
+        while :; do
+          response=$(curl -sS --max-time 30 -H "Authorization: token $TOKEN" "$api" || true)
+          state=$(printf '%s' "$response" | jq -r --arg ctx "deploy/$ENVIRONMENT" '
+            [ .[] | select(.context == $ctx) ] | sort_by(.id) | last | .status // empty' 2>/dev/null || true)
+          case "$state" in
+            success) echo "Deployed: rollout of $IMAGE_TAG is complete on the cluster."; exit 0 ;;
+            failure|error) echo "Reconciler reported $state for $IMAGE_TAG."; exit 1 ;;
+          esac
+          if (( $(date +%s) >= deadline )); then
+            echo "Timed out after 25 minutes waiting for deploy/$ENVIRONMENT on $IMAGE_TAG."
+            echo "The delivery PR may still be unmerged (held for review) or the rollout has not completed."
+            exit 1
+          fi
+          sleep 15
+        done
