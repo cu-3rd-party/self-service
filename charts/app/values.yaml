@@ -69,6 +69,8 @@ emptyDirs: {}
 # HostPath-тома с узла (read-only статика): {имя: {path: /path/on/node, mountPath: /data}}.
 # Требует values.nodeSelector — под обязан оказаться на узле с этим путём.
 hostPaths: {}
+  # hostNetwork: под с сетевым стеком ноды (dnsPolicy автоматически ClusterFirstWithHostNet).
+hostNetwork: false
 
 # Постоянные тома (PVC local-path, данные на диске узла — нужен nodeSelector
 # и strategy: Recreate): {имя: {path: /data, size: 1Gi}}

@@ -20,6 +20,13 @@ spec:
         checksum/env: {{ toJson (concat (list .Values.env .Values.sealedEnv) (ternary (list .Values.configFiles) list (not (empty .Values.configFiles))) (ternary (list .Values.sealedFiles.keys) list (not (empty .Values.sealedFiles.keys)))) | sha256sum }}
     spec:
       automountServiceAccountToken: false
+      {{- if .Values.hostNetwork }}
+      # сетевой стек ноды: сырой TCP/UDP на хост-портах (game-серверы и т.п.).
+      # Порты слушает сам контейнер — Service/ingress не нужны; запросы по
+      # 127.0.0.1 между подами ноды работают как на обычном хосте.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      {{- end }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

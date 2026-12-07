@@ -36,7 +36,7 @@ runs:
     - shell: bash
       run: |
         cd "$RUNNER_TEMP"
-        curl -fsSL -o validator.tar.gz https://git.cu3rd.ru/cu3rd/self-service-validator/releases/download/v1.0.1/validator-v1.0.1-linux-amd64.tar.gz
+        curl -fsSL -o validator.tar.gz https://git.cu3rd.ru/cu3rd/self-service-validator/releases/download/v1.0.2/validator-v1.0.2-linux-amd64.tar.gz
         tar -xzf validator.tar.gz
         chmod +x validator-linux-amd64
         install -m 755 validator-linux-amd64 /usr/local/bin/validator
