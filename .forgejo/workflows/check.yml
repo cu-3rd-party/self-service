@@ -34,3 +34,19 @@ jobs:
           tofu fmt -check -recursive
           tofu init -backend=false -lockfile=readonly
           tofu validate
+      # Forgejo этой версии не рассылает события commit status, поэтому CI сообщает
+      # self-service-service о завершении сам (будит проход и на успех, и на провал).
+      - name: Wake the merge service
+        if: always()
+        env:
+          WAKE_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: |
+          [ -n "$WAKE_SECRET" ] || { echo 'WEBHOOK_SECRET is not set, the service will catch up on its next poll'; exit 0; }
+          body='{"state":"'"${{ job.status }}"'"}'
+          sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$WAKE_SECRET" -hex | awk '{print $NF}')
+          curl -fsS -o /dev/null -X POST \
+            -H 'Content-Type: application/json' \
+            -H 'X-Forgejo-Event: status' \
+            -H "X-Forgejo-Signature: $sig" \
+            --data "$body" \
+            https://self-service-service.cu3rd.ru/webhook
