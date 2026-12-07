@@ -15,7 +15,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_LOBBY: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_LOBBY
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -35,7 +35,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_ORIGINAL: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_ORIGINAL
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -55,7 +55,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_CRYSTALWARS: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_CRYSTALWARS
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -75,7 +75,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_BWCLASSIC: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_BWCLASSIC
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -95,7 +95,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_SWCLASSIC: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_SWCLASSIC
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -115,7 +115,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_BWC_SOLO: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_BWC_SOLO
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -135,7 +135,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_BWC_DUO: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_BWC_DUO
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -155,7 +155,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_BWC_TRIP: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_BWC_TRIP
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -175,7 +175,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_BWC_QUAD: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_BWC_QUAD
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
@@ -195,7 +195,7 @@ envs:
         tag: initial
         # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
         variables:
-          MCNET_INSTANCE_VELOCITY: MC_INSTANCE
+          MC_INSTANCE: MCNET_INSTANCE_VELOCITY
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
