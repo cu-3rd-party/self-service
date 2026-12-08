@@ -1,0 +1,5 @@
+repository: mineclub/mc-network
+tag: d50649c4a5f0b270b06c1bd76c79b301cf399ef9
+env:
+  MC_INSTANCE: bwc-trip
+sealedEnv: {}
