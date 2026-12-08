@@ -8,7 +8,7 @@ envs:
       enabled: true
       targetEnv: DATABASE_URL
       format: url
-    ai: {enabled: true}
+    ai: {budgetUsd: 2, budgetPeriod: 15d, tpm: 100000, enabled: true}
     apps:
       litellm:
         repo: cu3rd/ai-gateway
