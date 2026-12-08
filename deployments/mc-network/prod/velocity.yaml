@@ -1,5 +1,5 @@
 repository: mineclub/mc-network
-tag: d50649c4a5f0b270b06c1bd76c79b301cf399ef9
+tag: 62dcdacb590281822339680d7599be00ca616975
 env:
   MC_INSTANCE: velocity
 sealedEnv: {}
