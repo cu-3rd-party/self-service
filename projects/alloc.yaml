@@ -5,6 +5,10 @@ envs:
   prod:
     zone: grm
     quota: {cpu: 1, memory: 256Mi, storage: 128Mi}
+    # read-only Prometheus через prom-label-proxy (namespace=~"cu3rd-.+", без bearer):
+    # ClusterIP прокси в monitoring; ipBlock-egress проверен на живом CNI
+    extraEgress:
+      - {cidr: 10.43.242.75/32, ports: [8080]}
     apps:
       web:
         repo: cu3rd/alloc
@@ -20,8 +24,8 @@ envs:
         variables:
           ALLOC_BASE_URL: ALLOC_BASE_URL
           ALLOC_OIDC_CLIENT_ID: ALLOC_OIDC_CLIENT_ID
-          # Включите только после настройки маршрута и Actions Variable:
-          # ALLOC_PROMETHEUS_URL: ALLOC_PROMETHEUS_URL
+          # read-only прокси cu3rd-prometheus-proxy.monitoring:8080 (без bearer)
+          ALLOC_PROMETHEUS_URL: ALLOC_PROMETHEUS_URL
         values:
           replicas: 1
           strategy: Recreate
