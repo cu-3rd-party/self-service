@@ -20,7 +20,8 @@ envs:
           - domain: yc-hack-horses.cu3rd.ru
             targetPort: 8080
         values:
-          replicas: 1
+          # Остановлено по запросу: данные/PVC сохраняются, workload не запускается.
+          replicas: 0
           # gRPC центральной ноды за ingress: бэкенду Traefik говорит h2c (HTTP/2
           # cleartext) — REST и gRPC мультиплексируются в приложении (GRPC_MULTIPLEX).
           serviceAnnotations:
