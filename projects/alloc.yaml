@@ -5,10 +5,13 @@ envs:
   prod:
     zone: grm
     quota: {cpu: 1, memory: 256Mi, storage: 128Mi}
-    # read-only Prometheus через prom-label-proxy (namespace=~"cu3rd-.+", без bearer):
-    # ClusterIP прокси в monitoring; ipBlock-egress проверен на живом CNI
+    # read-only Prometheus через prom-label-proxy (namespace=~"cu3rd-.+", без bearer).
+    # CNI матчит egress по post-DNAT-адресу, поэтому ClusterIP-ipBlock не работает —
+    # правило по селекторам прокси
     extraEgress:
-      - {cidr: 10.43.242.75/32, ports: [8080]}
+      - namespace: monitoring
+        podSelector: {app.kubernetes.io/name: cu3rd-prometheus-proxy}
+        ports: [8080]
     apps:
       web:
         repo: cu3rd/alloc
