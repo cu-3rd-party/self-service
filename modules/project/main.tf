@@ -19,12 +19,18 @@ variable "chart_revision" {
   type = string
 }
 variable "extra_egress" {
-  description = "Дополнительные egress-правила isolate: [{cidr, ports}]"
+  description = "Дополнительные egress-правила isolate: {cidr, ports} — по CIDR, либо {namespace, podSelector?, ports} — по селекторам неймспейса/подов. CNI матчит политику по post-DNAT-адресу: для доступа к ClusterIP-сервису используйте форму с namespace+podSelector"
   type = list(object({
-    cidr  = string
-    ports = list(number)
+    cidr        = optional(string)
+    namespace   = optional(string)
+    podSelector = optional(map(string))
+    ports       = list(number)
   }))
   default = []
+  validation {
+    condition     = alltrue([for e in var.extra_egress : (e.cidr != null) != (e.namespace != null)])
+    error_message = "Нужно ровно одно назначение: cidr ИЛИ namespace."
+  }
 }
 
 variable "extra_ingress" {
@@ -337,8 +343,25 @@ resource "kubernetes_network_policy_v1" "project" {
       iterator = extra
       content {
         to {
-          ip_block {
-            cidr = extra.value.cidr
+          dynamic "ip_block" {
+            for_each = extra.value.cidr != null ? [extra.value.cidr] : []
+            content {
+              cidr = ip_block.value
+            }
+          }
+          dynamic "namespace_selector" {
+            for_each = extra.value.namespace != null ? [extra.value.namespace] : []
+            content {
+              match_labels = {
+                "kubernetes.io/metadata.name" = namespace_selector.value
+              }
+            }
+          }
+          dynamic "pod_selector" {
+            for_each = extra.value.podSelector != null ? [extra.value.podSelector] : []
+            content {
+              match_labels = pod_selector.value
+            }
           }
         }
         dynamic "ports" {
