@@ -1,0 +1,31 @@
+# Предложение для projects/alloc.yaml в cu3rd/self-service, не применённый ресурс.
+name: alloc
+team: sre
+envs:
+  prod:
+    zone: grm
+    quota: {cpu: 1, memory: 256Mi, storage: 128Mi}
+    apps:
+      web:
+        repo: cu3rd/alloc
+        image: git.cu3rd.ru/cu3rd/alloc
+        tag: initial
+        ingress:
+          - domain: alloc.cu3rd.ru
+            targetPort: 8080
+        secrets:
+          ALLOC_OIDC_CLIENT_SECRET: ALLOC_OIDC_CLIENT_SECRET
+          # Если прокси Prometheus требует read-only bearer (только HTTPS):
+          # ALLOC_PROMETHEUS_TOKEN: ALLOC_PROMETHEUS_TOKEN
+        variables:
+          ALLOC_BASE_URL: ALLOC_BASE_URL
+          ALLOC_OIDC_CLIENT_ID: ALLOC_OIDC_CLIENT_ID
+          # Включите только после настройки маршрута и Actions Variable:
+          # ALLOC_PROMETHEUS_URL: ALLOC_PROMETHEUS_URL
+        values:
+          replicas: 1
+          strategy: Recreate
+          probes: {path: /healthz}
+          resources:
+            requests: {cpu: 5m, memory: 24Mi}
+            limits: {cpu: 250m, memory: 128Mi}
