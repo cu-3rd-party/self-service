@@ -8,6 +8,7 @@ name: lmsapi
 team: sre
 envs:
   prod:
+    ai: {enabled: true, budgetUsd: 10, budgetPeriod: 30d, rpm: 123333, tpm: 100000}
     # рядом с primary pg-grm; из РФ grm доступен
     zone: grm
     quota: {cpu: 2, memory: 1Gi, storage: 8Gi}
