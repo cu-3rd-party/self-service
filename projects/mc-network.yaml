@@ -47,7 +47,8 @@ envs:
           sealedPullSecret: AgAXmzHC+zfNjONfpmBf9ScwXlffn7HsVLIsZCJL8esm8xCDGFbQpw9TveoZqI7uE8O8qkYv9PM9YM3eaIcnxAX4v0ePF2fE33Lo2dkCMgPws0227rdxOfcFXlEaeqRoeNrRBNMa++59DAftCsyqTkaY4NLWinR7ARVUEejGO0+KPSu42go1N/3lLid1f8shbfucqgyWi9FoJZ9GA4CoFeEERuIwwXYys33YK2GSAlKqfxVMvgUOi/C1y+fWJGkORBIxW+4bp9CtEDh9H+dpnvK88RhFEZOCY9JGPa5P9+6aCdj4umC26WywYHZSVpPXdLnEdsYOH9eZY7tic4SkHSd8p1WXLRxikUZBB11UsU6yy0Nb5Mo1kufyEgbU+nmSPox8Kr5H/JHLSEKl0xrM1iVrmORvrU0wlT06xTE4idKBDHLcFRTUOMcvN1rA11tsIGYbhkwEuz2vKKW1F5dRzkBQDub5YPz8SWGYpSfk0A6XD7fPmYIDCOSRHapYY1e7rL7L8D613fwx2+zKTMfpTsUjlGw+cTxY8wbatF0pgrs1RfqbSttxRyRGLb/5CZAK/BCZVgGAif0CCO3SPj7VxnTfuV9v2RWftxwvVZPBg0wwlubAoHVEzFDAT/r4UxD2tFvOB2tyaYbWEWN8Ta/iodIzdBRQiAlr/0QRvGqG67P/Em/T1xgsrjHuBvwpRRs+CR8dn+40/7k3lhfA2LauYBVdUZ84Ez4e8gGeBDY9JgwqBkKfsFfLzIlkoHI1ta3elZxHGqglF2t4F4sw/xVSjQx12EPVUXN/AxGq0ORxy3NLE/FSi8hrhX7k/UBAyRRG9bkMou424MqD3Gc8Mjt7kj+oDTrVBgeZsGTVVm6NRI1kE4aBTAutWSOBSBj5SmiFm3w8EHq3fXOQua24P1/gKRPsEboY40QRX6FRFf5Y4bZWQLS2RMDx3ayC
           resources:
             requests: {cpu: 100m, memory: 2Gi}
-            limits: {cpu: 2, memory: 2Gi}
+            # -Xmx2G плюс нативная память JVM во время загрузки карт.
+            limits: {cpu: 2, memory: 2560Mi}
 
       crystalwars:
         repo: mineclub/mc-network
