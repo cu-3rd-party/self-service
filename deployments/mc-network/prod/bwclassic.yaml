@@ -1,5 +1,5 @@
 repository: mineclub/mc-network
-tag: 62dcdacb590281822339680d7599be00ca616975
+tag: 365fd1ed51454084c5c2f9adbd80d513a3e8dfd6
 env:
   MC_INSTANCE: bwclassic
 sealedEnv: {}
