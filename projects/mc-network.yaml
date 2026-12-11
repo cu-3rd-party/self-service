@@ -7,7 +7,7 @@ team: sre
 envs:
   prod:
     zone: home
-    quota: {cpu: 20, memory: 20Gi, storage: 128Mi}
+    quota: {cpu: 22, memory: 22Gi, storage: 128Mi}
     apps:
       lobby:
         repo: mineclub/mc-network
@@ -208,3 +208,22 @@ envs:
           resources:
             requests: {cpu: 100m, memory: 1536Mi}
             limits: {cpu: 1, memory: 1536Mi}
+
+      hidenseek:
+        repo: mineclub/mc-network
+        image: git.cu3rd.ru/mineclub/mc-network
+        tag: initial
+        # Paper 1.21.11 + Madness (hide-and-seek), вход через forced-hosts hidenseek.cu3rd.ru
+        variables:
+          MC_INSTANCE: MCNET_INSTANCE_HIDESEEK
+        values:
+          replicas: 1
+          strategy: Recreate
+          hostNetwork: true
+          nodeSelector: {homelab/site: home}
+          hostPaths:
+            srv: {path: /mnt/NVME/mc-network/hidenseek, mountPath: /srv}
+          sealedPullSecret: AgCWBHhOl+MXxj6225OVj2K6VaGFSrEo61sbozmw+CS+ChPY5qssDZuzzhCd496O4CEHfQOxQKftQfLS9nCZTTmJIQywn276sNo0esCQ0A3Ma12c+/GCIVBl4hjePouu4hsd6gvoai+Pfi3SB9G0K0sr0admCB4TMJ/0xly+AGEV8XRWKSGrgLNLz+y5CUdJE3k0r95pDFX5Ma9Ilvan2wxO8Ln2SaG/3XAcODkhk9OZ90nQPRN+bLL61Q2aXhLUmuyPFK0rAC4HgPEXzqnNgh6hVemo68lLX8mWfZryWFIOKgE75r9QzF2uKcXEl1FylBgQblwWXFbitXImdOv0Rad/ZzLCGoO+7l/rfvgYDgc40dRF/yfuJjS1zpRnWTFkW5YjjMoWrKKFddDDto5N5/OZwZCwx/JzZpsBGabUtWD/rwd4daFaTysz3Q7R0G1ckBPFdzxVku0Tz11Tdmhkk47hp3MyScgAQuNX/x+lJbLBf9ZD5JWoFutC3ruZ1NU1LXPdAZsHhN9cwlWXJoszNsl19LKGlGlBNfUgi+koNrwP44Lu78q+i7qchu3jtBZnRaaow6jCOuHqLpxhqzgtNACXe0KVQVDVCsuhmpAT2uF4dBBv/nEZXOpQFARo2nqoAaV4XopTB/kbOCqxLNpJX9odQylyUxq3bZkHhNNQEy7/7tzHFsheWJ4kyKB7fzZogHVG52XKwqe9f1EZw5m48B9mG19Mf8xD6bdH3vDSChHao9WLriQTTmOo4AmfN6RsCaSdbaH4NcAE5DMlX/EFOpe6RuikjwdGkXl3ZYelGh2pu3jJT/QTinSmmyo7zBT7DbLiFDoeGC89JTV9TTSfocFvv3q8o6jIkdEr2PUBOSzR6EdIWpw19Di95zNTWga7ALqnTHPYKII9X4lyjihAJEZVfY9Ju3x10gJayr5sO11pDwLT9BphPINS
+          resources:
+            requests: {cpu: 100m, memory: 2Gi}
+            limits: {cpu: 2, memory: 2Gi}
