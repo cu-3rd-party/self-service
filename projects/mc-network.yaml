@@ -7,7 +7,7 @@ team: sre
 envs:
   prod:
     zone: home
-    quota: {cpu: 22, memory: 22Gi, storage: 128Mi}
+    quota: {cpu: 22, memory: 20Gi, storage: 128Mi}
     apps:
       lobby:
         repo: mineclub/mc-network
