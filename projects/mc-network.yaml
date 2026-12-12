@@ -7,8 +7,7 @@ team: sre
 envs:
   prod:
     zone: home
-    # limits.memory: hidenseek 5Gi + остальные инстансы; 20Gi не хватало и под не создавался.
-    quota: {cpu: 24, memory: 24Gi, storage: 128Mi}
+    quota: {cpu: 22, memory: 20Gi, storage: 128Mi}
     apps:
       lobby:
         repo: mineclub/mc-network
@@ -239,4 +238,4 @@ envs:
           # нативная память JVM и netty под входной burst чанков.
           resources:
             requests: {cpu: 500m, memory: 3Gi}
-            limits: {cpu: 3, memory: 5Gi}
+            limits: {cpu: 3, memory: 4Gi}
