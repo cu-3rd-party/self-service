@@ -60,9 +60,9 @@ envs:
         values:
           # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
           # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
-          # Второй хаб отключён: общий вход — только lobby, BedWars выбирается в компасе/NPC.
+          # Лобби недостижимо из прокси (connectTargets=lobby): инстанс работает арена-бэкендом.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -83,9 +83,9 @@ envs:
         values:
           # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
           # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
-          # Реплика включена: без неё стенд не поднимается после reconcile.
+          # Лобби режима отключено: выбор карты и быстрая игра — в общем хабе lobby.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 1
+          replicas: 0
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -106,7 +106,7 @@ envs:
         values:
           # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
           # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
-          # Реплика включена: без неё стенд не поднимается после reconcile.
+          # Лобби недостижимо из прокси (connectTargets=lobby): инстанс работает арена-бэкендом.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
           strategy: Recreate
