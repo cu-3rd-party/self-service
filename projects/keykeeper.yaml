@@ -1,12 +1,16 @@
 # Keykeeper (Vaultwarden — сервер для клиентов Bitwarden): общее хранилище логинов и паролей организации.
 # Вход через Forgejo (OpenID Connect), после него пользователь задаёт и вводит мастер-пароль.
 # Образ cu3rd/keykeeper: upstream vaultwarden/server 1.37.5 по digest + политика экземпляра в ENV (Dockerfile).
-# Данные (SQLite, вложения, ключи) — том data на ноде зоны.
+# PostgreSQL выдаёт self-service; вложения и ключи остаются на томе data.
 name: keykeeper
 team: sre
 envs:
   prod:
     zone: altu
+    postgres:
+      enabled: true
+      targetEnv: DATABASE_URL
+      format: url
     quota: {cpu: 2, memory: 1Gi, storage: 3Gi}
     apps:
       web:
