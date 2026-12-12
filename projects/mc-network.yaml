@@ -58,6 +58,9 @@ envs:
         variables:
           MC_INSTANCE: MCNET_INSTANCE_CRYSTALWARS
         values:
+          # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
+          # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
+          # Реплика включена: без неё стенд не поднимается после reconcile.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
           strategy: Recreate
@@ -78,6 +81,9 @@ envs:
         variables:
           MC_INSTANCE: MCNET_INSTANCE_BWCLASSIC
         values:
+          # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
+          # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
+          # Реплика включена: без неё стенд не поднимается после reconcile.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
           strategy: Recreate
@@ -98,6 +104,9 @@ envs:
         variables:
           MC_INSTANCE: MCNET_INSTANCE_SWCLASSIC
         values:
+          # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
+          # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
+          # Реплика включена: без неё стенд не поднимается после reconcile.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
           replicas: 1
           strategy: Recreate
