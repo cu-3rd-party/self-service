@@ -1,5 +1,5 @@
 repository: mineclub/mc-network
-tag: 365fd1ed51454084c5c2f9adbd80d513a3e8dfd6
+tag: 5c73bf898f65f4cbaa58526a7147335c249f8293
 env:
   MC_INSTANCE: hidenseek
 sealedEnv: {}
