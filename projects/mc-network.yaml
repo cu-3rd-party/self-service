@@ -60,9 +60,9 @@ envs:
         values:
           # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
           # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
-          # Реплика включена: без неё стенд не поднимается после reconcile.
+          # Второй хаб отключён: общий вход — только lobby, BedWars выбирается в компасе/NPC.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 1
+          replicas: 0
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
