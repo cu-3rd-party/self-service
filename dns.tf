@@ -17,8 +17,7 @@ locals {
     xgrm = "87.120.126.156"
     # home: своего Traefik нет — вход через Traefik nxs
     home = "85.192.48.255"
-    # altu: своего Traefik нет — вход через Traefik nxs
-    altu = "2.26.191.8"
+    altu = "95.165.87.112"
   }
 }
 # Вход SSH-шлюза (homelab ssh-gateway/, hostPort 8222 на grm): ssh -p 8222 <логин>@ssh.cu3rd.ru
