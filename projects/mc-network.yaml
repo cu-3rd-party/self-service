@@ -26,8 +26,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/lobby, mountPath: /srv}
           sealedPullSecret: AgCWBHhOl+MXxj6225OVj2K6VaGFSrEo61sbozmw+CS+ChPY5qssDZuzzhCd496O4CEHfQOxQKftQfLS9nCZTTmJIQywn276sNo0esCQ0A3Ma12c+/GCIVBl4hjePouu4hsd6gvoai+Pfi3SB9G0K0sr0admCB4TMJ/0xly+AGEV8XRWKSGrgLNLz+y5CUdJE3k0r95pDFX5Ma9Ilvan2wxO8Ln2SaG/3XAcODkhk9OZ90nQPRN+bLL61Q2aXhLUmuyPFK0rAC4HgPEXzqnNgh6hVemo68lLX8mWfZryWFIOKgE75r9QzF2uKcXEl1FylBgQblwWXFbitXImdOv0Rad/ZzLCGoO+7l/rfvgYDgc40dRF/yfuJjS1zpRnWTFkW5YjjMoWrKKFddDDto5N5/OZwZCwx/JzZpsBGabUtWD/rwd4daFaTysz3Q7R0G1ckBPFdzxVku0Tz11Tdmhkk47hp3MyScgAQuNX/x+lJbLBf9ZD5JWoFutC3ruZ1NU1LXPdAZsHhN9cwlWXJoszNsl19LKGlGlBNfUgi+koNrwP44Lu78q+i7qchu3jtBZnRaaow6jCOuHqLpxhqzgtNACXe0KVQVDVCsuhmpAT2uF4dBBv/nEZXOpQFARo2nqoAaV4XopTB/kbOCqxLNpJX9odQylyUxq3bZkHhNNQEy7/7tzHFsheWJ4kyKB7fzZogHVG52XKwqe9f1EZw5m48B9mG19Mf8xD6bdH3vDSChHao9WLriQTTmOo4AmfN6RsCaSdbaH4NcAE5DMlX/EFOpe6RuikjwdGkXl3ZYelGh2pu3jJT/QTinSmmyo7zBT7DbLiFDoeGC89JTV9TTSfocFvv3q8o6jIkdEr2PUBOSzR6EdIWpw19Di95zNTWga7ALqnTHPYKII9X4lyjihAJEZVfY9Ju3x10gJayr5sO11pDwLT9BphPINS
           resources:
-            requests: {cpu: 100m, memory: 2Gi}
-            limits: {cpu: 2, memory: 2Gi}
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: 2, memory: 1280Mi}
 
       original:
         repo: mineclub/mc-network
@@ -70,8 +70,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/crystalwars, mountPath: /srv}
           sealedPullSecret: AgAJeIwBCkjYIuOMBCmIWp88Yngx+f3ZmlUMAGuxay9WPEVnK4jnHPY30N+jP6CXAH4G+ysSbCvVT6WfUsRmUDObfRP6XOWVRfUSZIFy24pZIeUzCXPImz6zKoNZKNVOFR0uqexnibfKN8DNVQaPyhyssfw7i/+kQglDO2/Vj5w2MjXJ2+xZfQsY3kub/srCIIOoWVQfBERm+JVXDvva1STQ/xxKH15oqtxwFN57VAPsqiP2qyEkWQWsmIJjkm4D9a8aIpwUNHDceexQ9o1CsIuuWvke5PQoF1xiYevCS8HOPd/Ulrcfz23ZJOoSte9TAcPzqUsc8/To8PjvN8a3a9fXU54fu3HFmQs8DqV4nmbBGGz3X9Qufpz/+z9cXrwSQ6TNShdVyayyax9/U+w+k8Ho4jqhfO/MbPYmdQ6tHG/oNAyJVuU0QBfN9a30ECCFnIEsYNGi+f/Ge3rOrpGFcAgWgBniA5QdmtnYToFXEZyRzyWTBogfVmsfcXZc8+6Zt+v7uy29jpWwMLUDJQeeu1+EdrofTf2bjNlbz1/eayvRaD1VsxoGAszOToejYZ4WJu18FPTjh6jh6oiHMlOwHtMRJYO3K+5Z1qYKmAIdgXkspvyFnRWTXTDaEyUVu/Hcf9XlNPmpWdqOTHRgxGyX8jxsjMLyJfEAFF5GtWokuukDlXwSCz8tZTriojSdrcsQn1qel4gU4GGn72r6SJDfOGDEn9T1aqQoPS9WniSkyrEYMbSn1w2STy/d0spjHkSluUa3inJoPvaMcSfkE7dLOtSXaqCk8SveyV/w1mUZGvwSGuxWbPxdbyGudxKcin6gS9+IWSGZWMku2O/+MRXsPOE7j6b6gyPl/TFx/KqiGpadqxOiwhdg84HjQbokEc65Mvmrkupj6Db5teDzvMnpsobON6aSV+DG0dA4t4YdfOSRYCU/0Ye2C7WP
           resources:
-            requests: {cpu: 100m, memory: 2Gi}
-            limits: {cpu: 2, memory: 2Gi}
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: 2, memory: 1280Mi}
 
       swclassic:
         repo: mineclub/mc-network
@@ -93,8 +93,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/swclassic, mountPath: /srv}
           sealedPullSecret: AgBxOIaHOSfSdoc/WPlZBqVMZsiqzB7VuFDNvxJlm4SPzl3w7cxSlQqbe+Fl9pP/TkhDPklgCLlmQs72rNBu5Z0ayf1wgyLSor6QKNiKA4xOhs/luRfU9rn4L6VBsWY36BHxcp4AsrbAIYHig1NuNxJZSqoxx+PNLNKBtbnE0LoQQ8ik6QPDZhw1kApXDy+f+Rvvu65jLHuI4eQXbhO0Q+hA8QQbJ7sGp2uF+c7aeXqrlm+W7kYRRCdbLdpG0O3u1VL9sHMTTEi4CEIx2KfNb+uGVYYBq1qPDFAYWxKFzILPea7i3O5csHrMirpSfcZmIcFyNqOX+3CbNhtmXHeAezmRKfqFPKLMyZ0F2ZZh5Cim2D4kOGGEC8pYdf+2Rztat7M+xtBA8ts3EtQOuMy/JuN1ixMkn5rOOWJ8LBO0dfKJzzE6z+RAUzqd1O/i9Z1l/zaBAtj6KIiGKE1enfjvQHwph9gRf+hexE/ZhC63fYf90e1s7/43i9Co9ten8khWyDT3M4iZ12xVSJZNGW/Nul10q1X7JM5cbDkYUPEJaHfRVwDQ3W9mWwxmdqDTE6FXmehMwY+Q+ltqpWOVMDM9tKAEg/+MvU92NJAceQJ896Q+WJE02k3rVF3bWdjWj5tsR8BuL5s89mvGf3odiWRvjmeg8vrpURJdOp2x41P3zqMMCu5e92HOJngOj5xEEalgySNsSv/uOX9UyF1VKlTUBVkWFnvhYoERHl7Jonyko1FrduKVeX4VSl6NAQb5P7tQILPyuJ4sa20a5WlT9+wj/uKZVjbZCCbiTx/PeIFS9dye3oR0wfrzXwG19Bq1sDNvRbQa57jcKMi+SIpP2+cdC5AgKmKqI3VnAQXL52TC49wsfo3jqlEwUu8y1eDN1wgIQWBghsBL4Y0GoMZnIfO6GImcIpOsG7Ib8/94rC5b/RT/3e1pugKkcn89
           resources:
-            requests: {cpu: 100m, memory: 2Gi}
-            limits: {cpu: 2, memory: 2Gi}
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: 2, memory: 1280Mi}
 
       bwc-solo:
         repo: mineclub/mc-network
@@ -113,8 +113,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/bwc-solo, mountPath: /srv}
           sealedPullSecret: AgDCQ46wZAKexzNTg3RMwEkVQDl5esfxf7dy7yAsXhk871NjuGmZZUZukiHkUSH5Jq8TU156g0VC+XJddA6LWkLVaJaRWAsezl8ceqBSxIDaL1oMbeebuEt+S6IN1hcJEnNU0LaF7HaYaAuyz2BULy8Q8LSoQsX8G+n3tQbVvnG3XqIBD9054ol2brNO2BM0nzE/5JGE6GEyDm3/6zT6cGngrFfYxehaoZNxR2tETcCALVtCPuo7Z3oFoqyBGeM5jLKQ6lYe6Uzg506lOkSucDL8XrMghWjLrcY68JUDUiTUJENGg538grMPyJOpqv/7EFPSP6vwsfSDRwRD+lPJ56vyQGAHWYJ0FLpKCm+f9w5jjrRhRM0f40SdiM8EoISM78TBt+Kn+EtKSR6Rnc6m0Up45ZpkJkEoLL70xudayA0cyYS/O/k3tvm5M8RCRCHy2PQhsbGBuS2+sCrveRhVuYNmSeZH1UTEg8z383pE37toEMLRS1qIrpjW0ZziAvaBRgKSIueF/jH7iYa6726Z+jqTIB/pXcww6HE92v2C7aUIBYGs8uDgrmqQIe3KmzbwQI7YSXyuvtKPrFwdNoLRiwXLb/1zlxALCC+A6zsDNpjmqFDBF/nbjQYUZ9HMNl5seRLytRjE5ONy5W8/4St4vgpajQK4y7BI5gA6FvN5XcHzxlAh80/YdK9or2tQu9ptorqixr1rwVWp48kln1zwH1LIamqJp1/KBOgXz/plfDURgjfWOTQheU/BQZ41Izr81/i6ZvN9lRyIll2xeicBVQFLQLJCgdk40XNQLNizjJmqCTm45v6LNF99k9t73nB+lxgqrdvdtLuVYrU43TSa3HDZ886S9TABd0g/e8lhTw5inPenBzbJhFKtAqqe0JamRriMDqvhvzwbqy2LYVPI3J7A/o9VZvNBUyYGL2NoIvr8H/7jeR6xp0YE
           resources:
-            requests: {cpu: 100m, memory: 1536Mi}
-            limits: {cpu: 2, memory: 1536Mi}
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: 1, memory: 1024Mi}
 
       bwc-duo:
         repo: mineclub/mc-network
@@ -133,8 +133,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/bwc-duo, mountPath: /srv}
           sealedPullSecret: AgAKcbvDUthps/v083Q9RsQmwViI1dmT5zkqvKRL3OEFzdjZdqNZSt5Sc7gZrRBI/tmI8ZXW6pTDawNCmQMeN2o0DkMsKXbEip/crtlSRp9OHB9jR4LagaEPLsF3nXeB+MutgxdfBb3qvfRRXf7H6tuyo1w5FnA0uZZwbGh0IDgoCXKZW9wvaWnXs489AinTIQi+dPHFTrcyLoIXrEfT7OTdusg9G9s9H4Y/5dnpZnkjWJhN+dXflbxmf/YYXj5JOAiTswV2SJcdQ9uW0VumMH+z8/MUG060hHJLiqI0joa58qU5q5SHAddfSE6JfTfkC+Co/gVJoHShwhkg3whHAzC6Yh9AdhEj663Vm+Mazs7ZPxV33FWqdWzX/OMpxdz9qhOI3Jn+RYrpQzlrHKS0iy9yolRlu/nkGcAdIC2hvGI2FSgUZfVbTwZJmhlWCZxwBqUBFj/bBjr9vkb267qHJvCkuAlxAw5FZgHMdceZm5jm04wJlJ6izdtj0ziT1abdgtZZ1x8VM08fX1+37trl63Qas/zthBM8D2wergtlPYu7xx4Dyy2CjLMksNh938n6LvsLLj29YbJgsDGM16D+HZg6/wSTFozCxKycf75vxgMQv64R5r0oJYFih9K/rypxMNwHPgydX48BFgffyQx7xDFQTilA9mVlRCXRNSkWH+65zixJnspe14URU/j+zOcdf5lX7Y6LWxpCkylI5+KrHGbnzNQ6Fs7bmq/mMm+hvfQdyFqYgQ9SrXrPZKKgZY9agbGEL3eXm7nFflwzrLMeu7Q2f+AZMZ7bCNj73XStY0bM1rE4dAYNnRR+QborsOh0ZqYQeVsSux8FtZjkyD3g83y43ZdRJ+Kd44L2My3sOOdTsQeqVWGIYWTrZssgqfVhCGlsyvJJ42k9sHF4LdcMtuzSD1HK8MTH4/JCOgYD9M6i5ZJ5epkXcitp
           resources:
-            requests: {cpu: 100m, memory: 1536Mi}
-            limits: {cpu: 2, memory: 1536Mi}
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: 1, memory: 1024Mi}
 
       bwc-trip:
         repo: mineclub/mc-network
@@ -153,8 +153,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/bwc-trip, mountPath: /srv}
           sealedPullSecret: AgBA9fk9/vJbxQTjB1QcaujQdCRQG3tN2i+CMVUPi2/+y6hEeVJMYjZEzMSHa3xxN3FVR4Xr3K8+ndM3xmpcVGqHjIN7Idx4dKrKU122vka9Z+06QUCS4iMnfjdM/lYZR1iBLcT/pRMZkB8w6eoA9KfUSHSmfFHwEzwsrPhnVZtCUk0PXULbPCwbxuU3iUsRBK1lipo3ErzJWXQyHByRTQKs5QSkEvuT3DEp9nIqzxUz+G263XjYgBMxpg4c51GKJ+wXCjkhoS+1R8jCa0V3ol/KoSbQMRB1z1wC+W8Ks51kdClZFrE6gjjDh6u/tenRE654zeWVI9CSKajZucxb5HUw/TQFN/lYb7YibOEgPB6Q5iTEGhhKFeF1+ve+wmZSp1VSmBzJ8+0Z48WhLdOn2r1L+4mMY7m2yrdaNQJTCrHpkdghJ90IqmngYYb4ZVglNs7kxMUKxg+TgPKJzZTjKObdKUVFZ2hwNLmIEV77hGAUDgSaw/gvy1Xn3VoIVu2Ly9Y0j19//4QpdI786tx36qovSZrZOFTBkZLP14qlRda8FOaOx2+FjJralxRwU18A8L7prfd/hfFzruBu1oZSdm7YOGmCEfCZDD5F1kPnydKb6065JG6hiGnxtl8sIrVTBAkz6o0JacT8jab2fibMJ04uYQankW0voh3E3UBm2bAfQqzeQ5a0DSKCcz3P9yvki/1JkmpvMKogXlgy8LZHxYM0h4FtNPGReb7d+X0B0lopNamIg7ccBf5Lt/DzjfdKDfV9A7erfGjRkCZN1GS4xPYRQa8IWDBOTGTz8sP2nwRnzy0W/itJU35RfbktPHJ5UKFIH8fRVT6zsdSSGjDRecXro8UxpYnAZFUkrqJeS0WbVmjAuIefcvnoZshr0c0UTgXf8j2kT6O/qytRmeTTy2/CuAVvFJT3t9rsRT3w7g40PcoD+8Px3uGs
           resources:
-            requests: {cpu: 100m, memory: 1536Mi}
-            limits: {cpu: 2, memory: 1536Mi}
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: 1, memory: 1024Mi}
 
       bwc-quad:
         repo: mineclub/mc-network
@@ -173,8 +173,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/bwc-quad, mountPath: /srv}
           sealedPullSecret: AgCzw1GOTA8GdkPyYY7WY2g1IWgeAxF+/ql13XJ+C+3uKpLwW0FMxm3iAuGPmr5K8gU85HUJ9k7gW2uqvHhDqKiVc4xFbCh0wqRTfaT5i80Ivah2Du0N6WwHgdtlVBw5CsbT/WxrqAFcTxTGlCgRiWKidTLlAx5x2RwGFDGZqwOb/WzbbvMAS/sSantk/crJCYPMEZaghbQIdq0YI+WMKzoi14u3fRzzsRMSgVpd95C4axVuRBJmCHiWCAH0cpH/IiXAniao5gLbC43QAyeMIYn0CaPHh3ZoJRwIjiLm45uJS1ihWhsTCMIUzPSyBaeoUtYkKUcjFFRc2Qc4TXyYGOQ1CprEd+qLub4gisHCpXkKl193AiUkpjBeLYkStpOEsdSmZTMh2r+MqbRhnb+Ur3Cg0IiDlIYTBcyy2Vb15pBnIo62p4/+ghcM6QvugMYbBmknraaKjrC4RsLquDQPTxywwNqqAbDr9/MXzAnC2c4acFcpFIoUd4OK6xVwOZh7AFKg3EjEKoazKEmhuiWFR6JJXTe3LqglGOvAN0749661eUyjELNSBgTETFDwWp4LK/uAsVdIioWaf26v9nuC8wBCZhIXV10VRcFeHQ+dMfDhN4L4l0EsYRRKHkZ/fSzQIVx8JiUYkzJx+nEac+MjjxtFaT41ZtvwZXLHf4v26d3IqD5GCwgam8hgn8w1+pvwRDda44snqy9YUdRFEjm+aHLTy8vUISGqadO8HqHfV4yj221mJb+CvsSNYhlFyxI1cRCi9JZs3xBtIJxPLR/j281u8auaNbLo5vQAeRHF8L5RbpwA6FtR/6W99MTxSQI/wLdtlrlAVJNNRQ8i6ufCkxkyG9KZIuoWwV4Lmrt6KnmRhEjakvhredmkgJ+YKU1r+uEDag1Al6Smm7sx9a5dFmutu+NrNKAkManx4k4yNVcpeKw0gpyuOa9T
           resources:
-            requests: {cpu: 100m, memory: 1536Mi}
-            limits: {cpu: 2, memory: 1536Mi}
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: 1, memory: 1024Mi}
 
       velocity:
         repo: mineclub/mc-network
@@ -193,8 +193,8 @@ envs:
             srv: {path: /mnt/NVME/mc-network/velocity, mountPath: /srv}
           sealedPullSecret: AgB5LyxEjGVebsC+0K6do+6AjlsdSGKunZd+nFoi2S/1IdSTU+XeQ8dmZD6VH5wEYIjuwsxFUXMS+wMUkVL32/t94Y7+tMJ2uUxA0tw2axIhnYdTsH7GW8L5TdvLI2oJo8GCWN7vofr0egk79I2KL5PkSindBPNVNwxgB8yx7wp0nhrAG7Boegc0/sDb4ml56lWu8s52akHCj1nynwPeBAQQ49sXQOSNe2sVG9+isduKbMYc0stbcQDgPhk2tigkYXLxdOgcGS3HIcu3ILmW8bnrBMPNuKq43KsCWka//GQHxgKcKv4UqJnNhWEf4c78zEd2Fko7+neP5Q/GrxObfEWDG2UICacz42bpX6dd6ldaChF/RvbKKUpIUQ7HAC5WS6n9bfojQE8OqUs84/ANHjJ75z/yaG9AA/2OkvepoEK0hLuokn7vq2B172PxsmC+5W08mIc1kjc4tVZvzbNjt/m31nnS475SMrTT3q7BrI+LJL4VYoq/dZ0667AxMlJkBlf13PaO/tGcO7AltOj7zASpQvSXWRVZHsyI6pdyHJMHojBg+hmmhMwbJ1Na6Telxm81r+6SYMw3x2DHse8rrklpk5aWtCGcNH3y5NLymcYyfLcsbg0rUaeA06p9M4RZkDa7xJm0aG1je7VJ18SwOOfcN6LhWF6VEzJNOlJWybwRxJRakG8xU5s4f1+Zv35iIHfyiyvGgW73YPuGxsSCQz3b/KjDMJ9+cvbRVe6nW+cDd9r67tZGQwJFUcE32zcCtpzGthdydOi0eVlupKVlEvcTuOW/4YrusS0yCLDZTm/CWniijjhkEO1hqnoLj+UBRitBXXFiGQZx3BlOgV0EJ1mmKI4CQKhGbhIIhzCJO1GnGBZ8oK1l/tKxEHhqJqnnBNNnoxZQDsNSOKnynE5KmN4gKV9EiQ77ZQQB11vA/X9l5vVeCxf45dPw
           resources:
-            requests: {cpu: 100m, memory: 1536Mi}
-            limits: {cpu: 1, memory: 1536Mi}
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: 1, memory: 1024Mi}
 
       hidenseek:
         repo: mineclub/mc-network
@@ -213,8 +213,9 @@ envs:
           sealedPullSecret: AgCWBHhOl+MXxj6225OVj2K6VaGFSrEo61sbozmw+CS+ChPY5qssDZuzzhCd496O4CEHfQOxQKftQfLS9nCZTTmJIQywn276sNo0esCQ0A3Ma12c+/GCIVBl4hjePouu4hsd6gvoai+Pfi3SB9G0K0sr0admCB4TMJ/0xly+AGEV8XRWKSGrgLNLz+y5CUdJE3k0r95pDFX5Ma9Ilvan2wxO8Ln2SaG/3XAcODkhk9OZ90nQPRN+bLL61Q2aXhLUmuyPFK0rAC4HgPEXzqnNgh6hVemo68lLX8mWfZryWFIOKgE75r9QzF2uKcXEl1FylBgQblwWXFbitXImdOv0Rad/ZzLCGoO+7l/rfvgYDgc40dRF/yfuJjS1zpRnWTFkW5YjjMoWrKKFddDDto5N5/OZwZCwx/JzZpsBGabUtWD/rwd4daFaTysz3Q7R0G1ckBPFdzxVku0Tz11Tdmhkk47hp3MyScgAQuNX/x+lJbLBf9ZD5JWoFutC3ruZ1NU1LXPdAZsHhN9cwlWXJoszNsl19LKGlGlBNfUgi+koNrwP44Lu78q+i7qchu3jtBZnRaaow6jCOuHqLpxhqzgtNACXe0KVQVDVCsuhmpAT2uF4dBBv/nEZXOpQFARo2nqoAaV4XopTB/kbOCqxLNpJX9odQylyUxq3bZkHhNNQEy7/7tzHFsheWJ4kyKB7fzZogHVG52XKwqe9f1EZw5m48B9mG19Mf8xD6bdH3vDSChHao9WLriQTTmOo4AmfN6RsCaSdbaH4NcAE5DMlX/EFOpe6RuikjwdGkXl3ZYelGh2pu3jJT/QTinSmmyo7zBT7DbLiFDoeGC89JTV9TTSfocFvv3q8o6jIkdEr2PUBOSzR6EdIWpw19Di95zNTWga7ALqnTHPYKII9X4lyjihAJEZVfY9Ju3x10gJayr5sO11pDwLT9BphPINS
           # 40 игроков в одном 16-чанковом радиусе: heap 6G (instances.env) +
           # нативная память JVM и netty под входной burst чанков.
-          # Сюда ушли ресурсы удалённого bwclassic (2 CPU / 2Gi); heap упирался
-          # в 3G при активном WorldEdit, и сервер ловил java.lang.OutOfMemoryError.
+          # 8Gi: heap упирался в 3G при активном WorldEdit и сервер ловил
+          # java.lang.OutOfMemoryError. В квоту 20Gi влезаем за счёт урезания
+          # лобби/арен (heap в instances.env тоже снижен под новые лимиты).
           resources:
             requests: {cpu: 1, memory: 4Gi}
-            limits: {cpu: 5, memory: 9Gi}
+            limits: {cpu: 5, memory: 8Gi}
