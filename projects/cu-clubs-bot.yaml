@@ -77,3 +77,9 @@ envs:
             data:
               path: /data
               size: 4Gi
+          readOnlyRootFilesystem: true
+          emptyDirs:
+            # Корень контейнера read-only: /tmp нужен воркеру (heartbeat, inbox-сокет),
+            # /run/sshd — privilege separation sshd.
+            tmp: /tmp
+            run-sshd: /run/sshd

@@ -66,6 +66,9 @@ nodeSelector: {}
 # Пустые каталоги внутри пода: {имя: путь}
 emptyDirs: {}
 
+# Read-only корневая ФС контейнера; writable-пути задавай через emptyDirs/persistence.
+readOnlyRootFilesystem: false
+
 # HostPath-тома с узла (read-only статика): {имя: {path: /path/on/node, mountPath: /data}}.
 # Требует values.nodeSelector — под обязан оказаться на узле с этим путём.
 hostPaths: {}
