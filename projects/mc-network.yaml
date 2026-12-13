@@ -73,29 +73,6 @@ envs:
             requests: {cpu: 100m, memory: 2Gi}
             limits: {cpu: 2, memory: 2Gi}
 
-      bwclassic:
-        repo: mineclub/mc-network
-        image: git.cu3rd.ru/mineclub/mc-network
-        tag: initial
-        # entrypoint образа выбирает инстанс по MC_INSTANCE (таблица instances.env)
-        variables:
-          MC_INSTANCE: MCNET_INSTANCE_BWCLASSIC
-        values:
-          # Карантин снят 2026-12-12: заражённые JAR заменены чистыми сборками с Modrinth,
-          # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
-          # Лобби режима отключено: выбор карты и быстрая игра — в общем хабе lobby.
-          # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
-          strategy: Recreate
-          hostNetwork: true
-          nodeSelector: {homelab/site: home}
-          hostPaths:
-            srv: {path: /mnt/NVME/mc-network/bwclassic, mountPath: /srv}
-          sealedPullSecret: AgAizKOWO2Z5I4X1cahWclLD17+rrmdTDLP3yvY4Xz0d7r+Zxw3t83h9xQcryS7yXnvNu68RgXnMDsZ9RHqfbTz4SB8149ED/T5XqdkL7y4LEp4kea+nnFmA/SPhnSrB3HHdCoPDrQ8fcUBvZxyYi0eP62defp0Pb7O6R/z3jQGxiVJYcB3N7nr3QbSc6tkjWGzqwm7DnLJEVyHd3cILtMaXMjPIhK7vgBOypa3qJ1b06a0IejMQkthiZQMfo/LNTwhqY8BMUYm0sRoiu4mUsejsxcffbRORmKTOWAJ0RJXZFI6g5kM0EnqWANFqOD4T3xgVqLhjuR76hEd1niLTtwv4VvjwrxsxQ74XszpfU/hqJX0uN1+nAAsYwGweHFtEEekUvHzyJX3n9H/3ETLq/Rk9Q5nxs65sgh9UtPA4TGQ4VVgNcJrjlF4jt33zQ2bQCkg+eHd61Ra7pS3mCGpVv+0UIaco3Y/x2CxhPn4H+mw/CuxKFqyiJuJc5jJFSDB3dmhLvsDBoGlJN/SqKYkPDDBbRHkNjaco6GNTrCSbqbt+i8AHaUDZRAJGOveTtwq63tmldJHB6xLRn0msqKYWBV0l3UMi4BCu4XeISZAT44vm7vIj/14f10BXxHfqYgWcduImfOKgsXc3niPvj5kt+2c8Pc4erTovwlWMo421e/DgXaYcvgAxFi/ztdEdEpAa91Fjj6aQSInbRZlkVAnbCwZwU/8fy4JnqzjVoGmOtlMEtuO8+GQkdWZ7KRmyA/kaq2hahKtM4Jbpzh8xzD1MpzPb6IppjzcQwPRhJlIDLFf5tn7BDIEQNecgcS7dhAWhSsTU9q+a8Xj4EZa+k+nFffrTWLywpLPuTRfo2c10PuchnPEIk+UK5EVl/cQ4m8BsdN+Am7nQIiA10xCCZ7ldrDb4lIjyjIRSHZiCEGryKo1PQ/64epj9BrPb
-          resources:
-            requests: {cpu: 100m, memory: 2Gi}
-            limits: {cpu: 2, memory: 2Gi}
-
       swclassic:
         repo: mineclub/mc-network
         image: git.cu3rd.ru/mineclub/mc-network
@@ -234,9 +211,10 @@ envs:
           hostPaths:
             srv: {path: /mnt/NVME/mc-network/hidenseek, mountPath: /srv}
           sealedPullSecret: AgCWBHhOl+MXxj6225OVj2K6VaGFSrEo61sbozmw+CS+ChPY5qssDZuzzhCd496O4CEHfQOxQKftQfLS9nCZTTmJIQywn276sNo0esCQ0A3Ma12c+/GCIVBl4hjePouu4hsd6gvoai+Pfi3SB9G0K0sr0admCB4TMJ/0xly+AGEV8XRWKSGrgLNLz+y5CUdJE3k0r95pDFX5Ma9Ilvan2wxO8Ln2SaG/3XAcODkhk9OZ90nQPRN+bLL61Q2aXhLUmuyPFK0rAC4HgPEXzqnNgh6hVemo68lLX8mWfZryWFIOKgE75r9QzF2uKcXEl1FylBgQblwWXFbitXImdOv0Rad/ZzLCGoO+7l/rfvgYDgc40dRF/yfuJjS1zpRnWTFkW5YjjMoWrKKFddDDto5N5/OZwZCwx/JzZpsBGabUtWD/rwd4daFaTysz3Q7R0G1ckBPFdzxVku0Tz11Tdmhkk47hp3MyScgAQuNX/x+lJbLBf9ZD5JWoFutC3ruZ1NU1LXPdAZsHhN9cwlWXJoszNsl19LKGlGlBNfUgi+koNrwP44Lu78q+i7qchu3jtBZnRaaow6jCOuHqLpxhqzgtNACXe0KVQVDVCsuhmpAT2uF4dBBv/nEZXOpQFARo2nqoAaV4XopTB/kbOCqxLNpJX9odQylyUxq3bZkHhNNQEy7/7tzHFsheWJ4kyKB7fzZogHVG52XKwqe9f1EZw5m48B9mG19Mf8xD6bdH3vDSChHao9WLriQTTmOo4AmfN6RsCaSdbaH4NcAE5DMlX/EFOpe6RuikjwdGkXl3ZYelGh2pu3jJT/QTinSmmyo7zBT7DbLiFDoeGC89JTV9TTSfocFvv3q8o6jIkdEr2PUBOSzR6EdIWpw19Di95zNTWga7ALqnTHPYKII9X4lyjihAJEZVfY9Ju3x10gJayr5sO11pDwLT9BphPINS
-          # 40 игроков в одном 16-чанковом радиусе: heap 4G (instances.env) +
+          # 40 игроков в одном 16-чанковом радиусе: heap 6G (instances.env) +
           # нативная память JVM и netty под входной burst чанков.
-          # 7Gi: heap упирался в 3G при активном WorldEdit и сервер ловил OOM.
+          # Сюда ушли ресурсы удалённого bwclassic (2 CPU / 2Gi); heap упирался
+          # в 3G при активном WorldEdit, и сервер ловил java.lang.OutOfMemoryError.
           resources:
-            requests: {cpu: 500m, memory: 4Gi}
-            limits: {cpu: 3, memory: 7Gi}
+            requests: {cpu: 1, memory: 4Gi}
+            limits: {cpu: 5, memory: 9Gi}
