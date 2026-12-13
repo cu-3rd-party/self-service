@@ -1,5 +1,5 @@
 repository: culture/cu-clubs-bot
-tag: "0a6000e7effee0df5213c5f252bd2bf22fa45d3a"
+tag: "d953cd905bec7f53043d6e33da5ec067dd52ed55"
 env:
   CU_CLUBS_ADMIN_FORUM_ENABLED: "true"
   CU_CLUBS_ADMIN_FORUM_CHAT_ID: "-1005839152785"
