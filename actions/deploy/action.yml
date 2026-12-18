@@ -1,27 +1,32 @@
 name: Deliver application settings
-description: Seal explicitly mapped Actions Secrets and copy Variables into a reviewed delivery PR.
+description: >-
+  Post the delivery to self-service-service with an OIDC provenance token.
+  Sealed values are computed here; the platform token never leaves the cluster.
 inputs:
   project:
-    required: true
-    description: Project filename without .yaml
+    required: false
+    description: Project filename without .yaml; detected from the repository when empty
   environment:
-    required: true
-    description: dev/prod/test/staging
+    required: false
+    description: dev/prod/test/staging; detected from the repository when empty
   app:
-    required: true
-    description: Application key
+    required: false
+    description: Application key; detected from the repository when empty
   tag:
     required: true
-    description: Published image tag
+    description: Published image tag (usually the commit sha)
   secrets-json:
     required: true
     description: toJSON(secrets); only explicitly mapped names are delivered
   variables-json:
     required: true
     description: toJSON(vars); only explicitly mapped names are delivered
+  self-service-url:
+    required: false
+    description: Base URL of self-service-service
   delivery-token:
-    required: true
-    description: Bot token allowed to propose delivery PRs, never push protected master
+    required: false
+    description: Deprecated and ignored; kept so older workflows keep parsing
 runs:
   using: composite
   steps:
@@ -36,7 +41,7 @@ runs:
     - shell: bash
       run: |
         cd "$RUNNER_TEMP"
-        curl -fsSL -o validator.tar.gz https://git.cu3rd.ru/cu3rd/self-service-validator/releases/download/v1.0.3/validator-v1.0.3-linux-amd64.tar.gz
+        curl -fsSL -o validator.tar.gz https://git.cu3rd.ru/cu3rd/self-service-validator/releases/download/v1.1.0/validator-v1.1.0-linux-amd64.tar.gz
         tar -xzf validator.tar.gz
         chmod +x validator-linux-amd64
         install -m 755 validator-linux-amd64 /usr/local/bin/validator
@@ -56,37 +61,26 @@ runs:
         IMAGE_TAG: ${{ inputs.tag }}
         ACTIONS_SECRETS_JSON: ${{ inputs.secrets-json }}
         ACTIONS_VARIABLES_JSON: ${{ inputs.variables-json }}
-        DELIVERY_TOKEN: ${{ inputs.delivery-token }}
+        ENDPOINT: ${{ inputs.self-service-url || 'https://self-service-service.cu3rd.ru' }}
         SOURCE_REPOSITORY: ${{ github.repository }}
         SOURCE_REF: ${{ github.ref }}
         SOURCE_EVENT: ${{ github.event_name }}
         SOURCE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
-        # Sibling deliveries of the same CI run merge and move master while this job
-        # runs. Instead of failing the workflow, refetch master and retry.
-        attempt=0
-        until out=$(validator deploy --root .self-service \
-            --project "$PROJECT" --environment "$ENVIRONMENT" \
-            --app "$APPLICATION" --tag "$IMAGE_TAG" 2>&1); do
-          code=$?
-          printf '%s\n' "$out"
-          attempt=$((attempt + 1))
-          if [ "$attempt" -ge 5 ]; then
-            echo "Delivery kept failing after $attempt attempts"
-            exit "$code"
-          fi
-          case "$out" in
-            *"master changed"*|*"HTTP 5"*|*"HTTP 405"*)
-              sleep $((attempt * 5))
-              git -C .self-service fetch --quiet origin master
-              git -C .self-service reset --hard --quiet FETCH_HEAD
-              ;;
-            *)
-              exit "$code"
-              ;;
-          esac
-        done
+        # Доставку принимает self-service-service: он открывает PR ботом доставки,
+        # проверяет происхождение и мёржит, если изменились только тег и env.
+        # Токена платформы у приложения нет вовсе.
+        args=(--root .self-service --tag "$IMAGE_TAG" --endpoint "$ENDPOINT")
+        if [ -n "$PROJECT" ] && [ -n "$ENVIRONMENT" ] && [ -n "$APPLICATION" ]; then
+          args+=(--project "$PROJECT" --environment "$ENVIRONMENT" --app "$APPLICATION")
+        else
+          args+=(--repo "$SOURCE_REPOSITORY")
+        fi
+        out=$(validator deploy "${args[@]}")
         printf '%s\n' "$out"
+        # Приложение может обслуживать несколько окружений: ждём статус того,
+        # которое выбрал валидатор.
+        printf '%s\n' "$out" | sed -n 's|^Delivery target: [^/]*/\([^/]*\)/.*|ENVIRONMENT=\1|p' > .self-service/.delivery-env
     # The check turns green only when the rollout actually landed on the cluster:
     # the node-side reconciler sets a deploy/<environment> success status on this
     # commit after `kubectl rollout status` confirms the new replicas are Ready.
@@ -102,6 +96,10 @@ runs:
           echo "Tag $IMAGE_TAG is not a commit sha; skipping the deployed-on-cluster wait."
           exit 0
         fi
+        if [ -z "${ENVIRONMENT:-}" ] && [ -f .self-service/.delivery-env ]; then
+          . .self-service/.delivery-env
+        fi
+        ENVIRONMENT="${ENVIRONMENT:-prod}"
         api="$SERVER_URL/api/v1/repos/$REPOSITORY/commits/$IMAGE_TAG/statuses"
         echo "Waiting for deploy/$ENVIRONMENT on $REPOSITORY@$IMAGE_TAG..."
         deadline=$(( $(date +%s) + 25 * 60 ))

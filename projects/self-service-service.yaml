@@ -17,6 +17,8 @@ envs:
         variables:
           DRY_RUN: DRY_RUN
         secrets:
+          # Бот доставки: открывает ветки и PR в cu3rd/self-service.
+          DELIVERY_TOKEN: DELIVERY_TOKEN
           FORGEJO_TOKEN: APPROVER_TOKEN
           WEBHOOK_SECRET: WEBHOOK_SECRET
         values:

@@ -1,0 +1,38 @@
+# Положите в свой репозиторий как .forgejo/workflows/deploy.yml.
+# Секретов платформы не нужно: происхождение доставки подтверждает OIDC-токен
+# (enable-openid-connect), образ публикуется под своим аккаунтом.
+name: Build and deploy
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: homelab-docker
+    # Без этого доставка останется на ревью SRE: сервис не сможет проверить источник.
+    enable-openid-connect: true
+    container: ghcr.io/catthehacker/ubuntu:act-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish image
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          SOURCE_REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          image="git.cu3rd.ru/$(printf '%s' "$SOURCE_REPO" | tr '[:upper:]' '[:lower:]')"
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$TOKEN" | docker login git.cu3rd.ru --username "${{ github.actor }}" --password-stdin
+          docker build -t "$image:$IMAGE_TAG" .
+          docker push "$image:$IMAGE_TAG"
+      # Шаг доставки: проект/окружение/приложение находятся по repo: в projects/*.yaml.
+      # Правка настроек (переменные, ресурсы) — только PR-ом в cu3rd/self-service.
+      - uses: https://git.cu3rd.ru/cu3rd/self-service/actions/deploy@master
+        with:
+          tag: ${{ github.sha }}
+          secrets-json: ${{ toJSON(secrets) }}
+          variables-json: ${{ toJSON(vars) }}

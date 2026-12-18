@@ -1,0 +1,18 @@
+name: myapp
+team: alice
+envs:
+  prod:
+    apps:
+      web:
+        # Репозиторий в личном аккаунте Forgejo: любой аккаунт этого инстанса.
+        repo: alice/myapp
+        # Образ публикует CI того же репозитория, namespace = владелец репозитория.
+        image: git.cu3rd.ru/alice/myapp
+        tag: initial
+        # Домен по умолчанию <проект>.cu3rd.ru, порт приложения — 8080 (как в Dockerfile).
+        ingress:
+          - {domain: myapp.cu3rd.ru, targetPort: 8080}
+        # Обязательные значения, если приложение их требует; имена справа — Actions
+        # Secret/Variable в репозитории приложения. Слева — имя env в контейнере.
+        # variables: {APP_NAME: APP_NAME}
+        # secrets: {TELEGRAM_BOT_TOKEN: TELEGRAM_BOT_TOKEN}
