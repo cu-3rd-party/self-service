@@ -18,7 +18,7 @@ envs:
           MC_INSTANCE: MCNET_INSTANCE_LOBBY
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -38,7 +38,7 @@ envs:
           MC_INSTANCE: MCNET_INSTANCE_ORIGINAL
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -62,7 +62,7 @@ envs:
           # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
           # Лобби недостижимо из прокси (connectTargets=lobby): инстанс работает арена-бэкендом.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -85,7 +85,7 @@ envs:
           # остальные убраны в plugins-disabled (deploy/stand-repair.py в mineclub/mc-network).
           # Лобби недостижимо из прокси (connectTargets=lobby): инстанс работает арена-бэкендом.
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -105,7 +105,7 @@ envs:
           MC_INSTANCE: MCNET_INSTANCE_BWC_SOLO
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -125,7 +125,7 @@ envs:
           MC_INSTANCE: MCNET_INSTANCE_BWC_DUO
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -145,7 +145,7 @@ envs:
           MC_INSTANCE: MCNET_INSTANCE_BWC_TRIP
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -165,7 +165,7 @@ envs:
           MC_INSTANCE: MCNET_INSTANCE_BWC_QUAD
         values:
           # Recreate: hostNetwork-порт держит старый под, surge-под не забиндится
-          replicas: 0
+          replicas: 1
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
@@ -204,7 +204,7 @@ envs:
         variables:
           MC_INSTANCE: MCNET_INSTANCE_HIDESEEK
         values:
-          replicas: 1
+          replicas: 0
           strategy: Recreate
           hostNetwork: true
           nodeSelector: {homelab/site: home}
