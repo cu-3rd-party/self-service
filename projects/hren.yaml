@@ -1,0 +1,40 @@
+# HRen — агент поиска работы: Mini App, бот, worker и Go-коллектор в одном образе
+# (Redis-очередь живёт в контейнере: self-service не даёт managed Redis).
+# Бот ходит в api.telegram.org только из xgrm (как aircul-bot).
+name: hren
+team: sre
+envs:
+  prod:
+    zone: xgrm
+    quota: {cpu: 2, memory: 4Gi, storage: 5Gi}
+    postgres:
+      enabled: true
+      targetEnv: DATABASE_URL
+      format: url
+    apps:
+      web:
+        repo: pxc1984/hren
+        image: git.cu3rd.ru/pxc1984/hren
+        tag: initial
+        port: 8080
+        ingress:
+          - domain: hren.cu3rd.ru
+            targetPort: 8080
+        secrets:
+          TELEGRAM_BOT_TOKEN: TELEGRAM_BOT_TOKEN
+        variables:
+          OWNER_USER_ID: OWNER_USER_ID
+          MINIAPP_URL: MINIAPP_URL
+          REDIS_URL: REDIS_URL
+          HREN_EMBEDDINGS_PROVIDER: HREN_EMBEDDINGS_PROVIDER
+        values:
+          replicas: 1
+          # бот в polling-режиме и Redis в контейнере: две копии одновременно нельзя
+          strategy: Recreate
+          # приватный пакет pxc1984/hren — pull-секрет запечатан под ns/имя релиза
+          sealedPullSecret: AgCItEVLDDBpUyHe3B3IUmbfAdO9nzXbSnOrm39ZhrF0F+y4I7QWjv30mQdRqFfNt8GOMsQ9SUnDA1KPUDsl7VIljZHJP+iBIK2mqX2JIsoxqx5PSCmWzYn8xSTcsaehkZ417e+Bynqm/NjDuVgxr+4Y+mpPiXWK6au2RxMtc/Y46SIDUtlngZ8yNz8nZZWJkB2OLkVqabRSWWZ46o91fcbiU6tE+cjfhdOMGcrU4agdQE46OjeLLXTKY7ztLPx8UB5R+0P8Iw275K04EbmEje8AX0GutCFkKMvomoZ2Y8zMnIGWpxi2lQtOdhj2lHeCMxlmIKtZZiwPnyi3tK6tsh/krqqPcLI/8xV2GCkScFr9txHEIp2ZERiqCZeABTWg4v3Ghz37opvkj9KgtIdlFyMkY/GoJn2FVrH+Uq+e6LAFbDbcRynTM6DYNJU8XkgEQG4Y3Zh52cpxePiyY+gmzLkqbgU8NdX59/sQfo/JFxibFoAM6CvGzZ41S5rbMua17S477PheJxCErUe9UjZecmxfXhnMZPeD/+YLCx5pfmB8HKW08Xtr6kiehFsdwHCjFjd13SuJkmjOoSHAvu7YHKQOnGwdyp4nxlbqwsMsbVnBf7FGPJ+RPdv61gB5FlfFU70OWRM2bTBd3LeK11uDQnRqkUWYoHOtrDeLk+P8dMgNeNA9W9nudhu5u+aJbrrEqY3GLNS4FSQPxZfAiZKGvXcNde4/hz+Du78djGTvMyLanpnestWexzT3cslG75DtO6K3egb7ETJr0rVBQNFr4eaf8O1mfgYSTJTayKCpoJUDbmzH/jcFJgJHAJ39CC0+8EPNkNHszgrj2e9TFSxIOHyyu1XSv5WaMNjR1XsTif2QtAI11yUCuVWdAr8UbxHZ00lGS3XfH7Rc+5rZyC9qDJLCosajD9hkZN9NRngvIC0/X51N09oRZpO6
+          probes: {path: /readyz, livenessPath: /healthz, timeoutSeconds: 5}
+          resources:
+            # пять процессов (redis, worker, бот, коллектор, api+nginx) + Chromium под enrich
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: "1", memory: 3500Mi}
