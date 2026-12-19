@@ -1,5 +1,5 @@
 repository: cu3rd/cats-challenge
-tag: 0f64fc75b4544b0bdbd44b681c7224c2a0c8ad78
+tag: 00a923958bfa5de605930233c25d4ea961204fe6
 env:
   WORKER_ENABLED: "true"
   DEMO_ENABLED: "true"
