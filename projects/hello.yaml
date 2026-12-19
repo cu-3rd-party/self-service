@@ -9,5 +9,8 @@ envs:
         tag: initial
         ingress:
           - {domain: ss-demo.cu3rd.ru, targetPort: 8080}
+        values:
+          # образ приватный: pull-секрет запечатан под ns cu3rd-hello-prod, имя hello-prod-web-pull
+          sealedPullSecret: AgCACh6XlR5UICW+/bU1+FYhHv6yE6VkYgXICZagEfWiC3xoVMZ3/oWNFxX6Iv3PeeezaqcsCiXg/0b1f0nooTHLOaSg5N5fLw/8b6kcyxdwUP5v3CVwQ/NeUueBZhlHYrR1mv1/a5Q9xQYuHvwWohj1D7gP008ApIAkwBAn/AWNTdE9BGYWwMOsCLz77fISWrLpawpErfazjNvW+6FpksQx3mC+QOyRbVk0VIN9UCJ8tc9z8EKCxd37A1oh4+GYRUAE3EzuP14WTzY3f9btIHFgRi8pLr8QXWEjVoJEUen4d+Sh00w4gS8B5l7pP0UyyxMSjt48Lo8xAeyAfj1+pfkmpkeX3ZJurDEEEsR/yV+XDfVKEE7N1qddeG9WhW6qXgHxFEfAeEI7LMNVI8Qt7fmiaJDhG3hj/JpqpWKdDHPr005RHHEcato3DzJvmtDE/Jj9c69cYLgJzAidsoGjx7SWg8ToJqM/j9c3o06OUdsg3iNbMSyeZClL6pCXYJxPV2yha5/r0ZudIQ0N7dcienr/YWBXxCJnHm9I0YI0iLYcqCEXIeis1eEale64TgjOEjgFa5B2+UYMtP2RQ9abFQA8ftO7DCzxNAClSV3j7n2evSZRRgfs1iom2dT4Jza6KeR3VtlbgYub9ONB1h1KRXsDMb0Bn96qYIQCJygL5C3xJlOvVEoWWVjhUBrKW5wip6a1WawGOV5XqAyxqX69tGt2T/veGVLwrq5tmWRYI00uW37ov5zgo+e3KZJiN45GK15ZtIJ27ubBkFxoTTLmU3avhK6x0D7VhSkz6VP4ndFmR47qKNmjpi2WyORxceWZW+MUlyxLhDc=
 
 
