@@ -1,0 +1,28 @@
+name: vocab-activator
+team: mikeveretennikov
+
+envs:
+  prod:
+    postgres:
+      enabled: true
+      targetEnv: DATABASE_URL
+      format: url
+
+    apps:
+      web:
+        repo: MikeVeretennikov/vocab-activator
+        image: git.cu3rd.ru/mikeveretennikov/vocab-activator
+        tag: initial
+        port: 8080
+
+        ingress:
+          - domain: vocab-activator.cu3rd.ru
+            targetPort: 8080
+
+        secrets:
+          TELEGRAM_BOT_TOKEN: TELEGRAM_BOT_TOKEN
+          TELEGRAM_USER_ID: TELEGRAM_USER_ID
+          OPENROUTER_API_KEY: OPENROUTER_API_KEY
+
+        values:
+          sealedPullSecret: AgA9Ky+ONkd6//mhBPRuLCEkltuUCW9y7Ld0c1qMtWFYIF8fctfxNlMi/hdPDt3TQah0ImdfG+5IX2TtKht96kOn9mni8dp42RMp9T03Jq462P2UAK2MRVTiiwhFDZu0pIcocbiHGBZc9umBD1Rz7kNzMuR51UnRquCzLAYag54T1LtO6+DB3G7O+o6j5E96rxi/8FMSuxsT+0h43SHSpZPXQm1uYwEu5qiwLb1xSRt0x/EoTnOMoZzy0tLZ4dK5WbDRZ3NlmTBWJeS+lGZPmdG98J2JhG+njh+CDj0yyrPsOsPXUKFufoQeY67IvppyhjrY5wEOic36JrkBBfm+ej/rcZlL8/EB9bK4h3zwV/uFDHgiPeDKernICc0qW00FfiRBfZvws8yTkvP3VUtBeA+Od5N0f9GlNnlFa6SfHBaVdcjT5RZgVSGShwQVVJ0AepB9CStASD4ZWB9FGmCNX/XEIOPH+ApyGBtykcoMJGH29PapeAnJZ6WTJQvQ/IokcDuaW0+0QPnwtGQo7sb6hTgEBwDO4qp8br20o6TrV4hIaRqXqzEVAGaq2Q35i9OcDdhzL8YDtJ7LYCGWccHrx0tsHW5477i19FIGUeEMNMDKUJ2Db043NC09dpNHH4vLsajoVoaIYt8cVKAHfrYOZxjVSPj2sT/hI7+rv9NrxPgXW1Fywfg880u4QNBQHABzgOIB2PANQi5H4UKvAUOqxzIHphuUWuVPX1ls7WD3euzP4AEpZZ5+8ulnigsypnyTKpDmAGFD/qv2zVVdmvcBV2adKfKNR+dd+ZGrPvG5qSNh/ctwUJFA672LwmXQnyi9/alGwk3Kh3mS5DjRCB5DyPLMu2Aafpb77k3Ia+zQxyit5rbJjhsaisZoEqiD0Mw/xJB6UaZoVbg7kUecYTOLSUQV8yZGY5bBXgXav0SEelg=
