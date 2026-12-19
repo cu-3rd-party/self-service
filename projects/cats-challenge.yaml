@@ -32,7 +32,8 @@ envs:
           DEMO_ENABLED: DEMO_ENABLED
         values:
           sealedPullSecret: AgB8intATJ/K1uAvYVvmAlnNbgqSZu53sxxQhy2r5q6bqbG/+gHArpA8BDz0a6XLOwnrj89ICeFoEMS9cM5/qyX/WiwrvX2XGhcTxUZBUFNFiGcxYEMxHfFXCoIB2pcg04j+gUYzzxOwr4QUc4wL0jgGAjMxmpbp4IcPaZhiBc+zL1s4PST9VL9bcRS+5KZ7Z/ZKrS3Xq/fJSyvGf2BWcckdT3elHNUgT7H7SGLimUDO87N/VnyEuoq1BmfT/MdSgHw52+5qj45psSovpd7+CBM/xrrsfkOz44hbHuJR7p1gJlixm+3N8r/eIGHNtp/fJiF9DG3EgkcLtkp0Eo8CDvIOUQtZy8XBfctrmDV1F++nVqDaFxZDG/AqO/77TI0dNZgTnyRfOCeuWSNk3p+7uO4RoyGT2qd934xNctsqm0DWBzC5ZsCEFseMVi/UQ1s2M4h5OyQiqiqOiu0Lu25Hsak0reb4Um8ykqXS+idDu4z2gywNmx5mdsVeX2srNT3L0fbgB+wFhJ0oGZY02uNMnx+bWxlSIYTzYV4EAutNOS7OPvBS84Ac59f8pDIat0wWNyWelJPQO3c/ao8lur6d6qQKmVTVFzrEjiNXMfB8PYcaZKPoxABo/42ptfYybIOLftklER77P/WJuGwqHPTciwXKJeoQI/Tt29N2RwSaTp6w09AwdTqF2QcBGF+9Vy6tprwNPdkoi/G+x6E+doqVzhvqOtOmVMjRlmrrwEmz3M0+Qlxhs6dyDjDcWw9h3qdOzF5L509OH3uSaaKK7q4k0oLFAg2C0K/EhzPrPGPChRj3Ayd19YCruIvjZtbENbcvlSJKhb4XYAY42aAYB+trVKa/pzwcu8XG9AaC
-          replicas: 1
+          # остановлен по просьбе владельца 2026-12-19: рост реплеев ~1 ГБ/сутки на nxs
+          replicas: 0
           strategy: Recreate
           probes: {path: /health}
           serviceAnnotations:
@@ -52,7 +53,8 @@ envs:
             targetPort: 8080
         values:
           sealedPullSecret: AgCcMWBq08pQoPwlnF2CVaxbn+gzq+6DVv0rjwOyzGXxEb4lMnHTBLPFt95aAFsPMMkYaHRKQpWqBLEShaD4aQ6cOtyE7Dr5z2Xvo4SevlbENWPy2NEENQrFa+GWx/bUysXYV6IpPPy8/GIb0oS4geZFBlbVTwuJT/jgDkH/sYF/JltoOnp6Oi8xp8BLl5qk/wyMRB7torNDECBxnnyj+2B3su3tmRFfDlQ6kX/BCG7VPu+V9beRJKIlaldY7FlgakQaqAYzfUoeBsHYDj0A2RGpp6Nyu13S+1khnzHBkk2CH4uBod8HVgqbNZg8v9TR4Ub/x28V1kau7nf7q3Dq4uzQ8X1R0sCd49+OdzHOHDDwhN5BoBKYHWihutICqDx3OQmpnYxynj2n8Hi5Qrum/XRvVhlWKLrzoi7JqjGKv4HhRXc8LqCNgGrRHAdBpxHruTrpsVUu+WCU2+xQvT3x55aoz4nb+NAwohS2SqIfXaeLOPyPwDbeyX6ZuB/AnyQ0u9PRCVM+Bf8bbbGtOOuncAGx96Yb0xTDcIP7/r7cJlP9wMO5zK4jgYhkBf34fH4l9onFrKbLTpEnwr0OqMFkuRz6d6mJYh4TCntNqvb7xpILlndrtdMuYeTQlJf/EXxYmCiEin+b+uXiUpkR9capYAwzQxeDS8fgeUVo1beEsST1/uY8azrwfov0Jr0BaUtZdDcTcFLC7yB+txbigMYok1Aq0ecf+jyWp/wSifIXU8LDBfPAy5i+D2ZlWyUZDQSVoNkqmumTG6BkH89MLuc8l4o+KiUWKSJCEN25Q5hN4iZDAezmnOyt9BrFBbmSVaJ7O6XJPO53PA89UxwkQGEv1OwjvXKkpgeipzly
-          replicas: 1
+          # остановлен по просьбе владельца 2026-12-19 (backend тоже в 0)
+          replicas: 0
           probes: {path: /}
           # nginx в образе зрителя ждёт запись в /var/cache/nginx и /var/run,
           # а поды крутятся как uid 10001 (restricted PSA) — даём tmpfs-тома.
