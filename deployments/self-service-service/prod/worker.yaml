@@ -1,5 +1,5 @@
 repository: cu3rd/self-service-service
-tag: 5522f768a5b8b79b172b9f2170f9aa0ae9b41a92
+tag: 61ebe5656b54b0d3044621d103ab7c77989d1c3d
 env:
   DRY_RUN: "false"
 sealedEnv:
