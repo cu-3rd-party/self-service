@@ -1,6 +1,11 @@
 # Положите в свой репозиторий как .forgejo/workflows/deploy.yml.
 # Секретов платформы не нужно: происхождение доставки подтверждает OIDC-токен
 # (enable-openid-connect), образ публикуется под своим аккаунтом.
+#
+# Один секрет всё же нужен — свой собственный токен реестра:
+#   Settings → Applications → Generate token, scope write:package
+#   Settings → Actions → Secrets → REGISTRY_TOKEN = этот токен
+# `github.token` не подходит: у него нет права писать пакеты (registry отвечает 401).
 name: Build and deploy
 on:
   push:
@@ -20,17 +25,18 @@ jobs:
         env:
           IMAGE_TAG: ${{ github.sha }}
           SOURCE_REPO: ${{ github.repository }}
-          TOKEN: ${{ github.token }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: |
           image="git.cu3rd.ru/$(printf '%s' "$SOURCE_REPO" | tr '[:upper:]' '[:lower:]')"
           export DOCKER_CONFIG
           DOCKER_CONFIG=$(mktemp -d)
           trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-          printf '%s' "$TOKEN" | docker login git.cu3rd.ru --username "${{ github.actor }}" --password-stdin
+          printf '%s' "$REGISTRY_TOKEN" | docker login git.cu3rd.ru --username "$REGISTRY_USER" --password-stdin
           docker build -t "$image:$IMAGE_TAG" .
           docker push "$image:$IMAGE_TAG"
       # Шаг доставки: проект/окружение/приложение находятся по repo: в projects/*.yaml.
-      # Правка настроек (переменные, ресурсы) — только PR-ом в cu3rd/self-service.
+      # Правка настроек (переменные, ресурсы, домен) — только PR-ом в cu3rd/self-service.
       - uses: https://git.cu3rd.ru/cu3rd/self-service/actions/deploy@master
         with:
           tag: ${{ github.sha }}

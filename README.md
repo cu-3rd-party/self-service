@@ -17,9 +17,10 @@ Argo CD разворачивает приложения из общего чар
    аккаунт, репозиторий и домен. Откройте PR из форка: это единственный шаг, который
    требует ревью SRE (ревью и merge).
 2. В репозитории приложения положите `.forgejo/workflows/deploy.yml` из
-   `examples/personal-deploy.yml`: сборка образа под своим аккаунтом
-   (`docker login` с `github.token`, отдельные секреты не нужны) и шаг
+   `examples/personal-deploy.yml`: сборка образа под своим аккаунтом (`docker login`
+   с личным токеном `REGISTRY_TOKEN`, scope `write:package`) и шаг
    `cu3rd/self-service/actions/deploy@master` с `enable-openid-connect: true`.
+   Токена платформы у приложения нет: доставку подтверждает OIDC.
 3. Значения, которые приложение читает из окружения, объявите в проекте
    (`variables:` / `secrets:` — слева имя env, справа имя Actions Variable/Secret).
    Доставляются только перечисленные имена; секреты уходят в git шифротекстом.

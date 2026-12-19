@@ -46,14 +46,23 @@ envs:
 ```
 
 Доставляются **только** перечисленные имена. Секреты шифруются публичным
-сертификатом платформы, в git попадает шифротекст.
+сертификатом платформы, в git попадает шифротекст. Каждое имя справа должно
+существовать как Actions Secret в вашем репозитории: если его нет, доставка
+падает с `Missing or empty Actions value: <ИМЯ>`.
 
 Откройте PR (можно из форка). Это единственное, что нужно от SRE: ревью и merge.
+PR из форка Forgejo не запускает CI сам — SRE подтверждает запуск (кнопка Approve
+в Actions) и мёржит; оба действия в одном ревью.
 
 ## Шаг 2. CI: сборка образа + доставка
 
 Положите в свой репозиторий `.forgejo/workflows/deploy.yml` из
-`examples/personal-deploy.yml`. Ключевое:
+`examples/personal-deploy.yml`. Нужен один свой секрет — токен реестра:
+Settings → Applications → Generate token (scope `write:package`), затем
+Settings → Actions → Secrets → `REGISTRY_TOKEN`. `github.token` для `docker push`
+не подходит: у него нет права писать пакеты, registry отвечает 401.
+
+Ключевое в workflow:
 
 ```yaml
 jobs:
@@ -64,7 +73,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           image="git.cu3rd.ru/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
-          echo "${{ github.token }}" | docker login git.cu3rd.ru -u "${{ github.actor }}" --password-stdin
+          echo "$REGISTRY_TOKEN" | docker login git.cu3rd.ru -u "$GITHUB_ACTOR" --password-stdin
           docker build -t "$image:$GITHUB_SHA" .
           docker push "$image:$GITHUB_SHA"
       - uses: https://git.cu3rd.ru/cu3rd/self-service/actions/deploy@master

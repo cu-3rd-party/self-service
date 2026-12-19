@@ -48,18 +48,23 @@ JSON плана передаётся проверке через pipe и не с
 
 ## Токен доставки
 
-Создать отдельного служебного пользователя и дать write-доступ **только** к self-service.
-Выдать repository-scoped токен `write:repository` + `write:issue`, сохранить его в
-Actions Secret `SELF_SERVICE_DELIVERY_TOKEN` репозитория приложения. Пользователь
-не должен входить в sre/merge whitelist. Не используйте org-wide admin/CI токен.
-Для private source repository репозиторий self-service не требует доступа к его исходникам.
+Приложению токен платформы не выдаётся. CI приложения отправляет доставку в
+[self-service-service](https://git.cu3rd.ru/cu3rd/self-service-service) с OIDC-токеном
+Forgejo (`enable-openid-connect: true`), привязанным к содержимому доставки и репозиторию
+приложения. Ветку и PR создаёт бот доставки `self-service-delivery` своим токеном
+`DELIVERY_TOKEN`; токен живёт только в секрете кластера (запечатан в
+`deployments/self-service-service/prod/worker.yaml`), в репозитории приложения его нет.
+
+Токен бота: пользователь `self-service-delivery`, права `write:repository` + `write:issue`,
+write-доступ только к `cu3rd/self-service`, не входит в sre/merge whitelist. Ротация —
+новый токен через `/root/k8s/self-service-delivery-token.sh add <service>`, запечатать
+заново и обновить Actions Secret `DELIVERY_TOKEN` репозитория сервиса.
 
 Проверка `SOURCE_REPOSITORY` предотвращает ошибки настройки; она не является криптографическим
 доказательством происхождения PR: токен можно использовать вне workflow. Поэтому PR, которые
-меняют только тег или значения переменных, сливает [self-service-service](https://git.cu3rd.ru/cu3rd/self-service-service)
-лишь с OIDC-токеном Forgejo, привязанным к содержимому доставки и репозитории приложения.
-Для этого в воркфлоу нужен `enable-openid-connect: true`. Все остальные PR проверяет SRE:
-первую доставку, любые другие изменения, доставки без подтверждения и доставки самого сервиса.
+меняют только тег или значения переменных, сливает self-service-service лишь с OIDC-токеном
+Forgejo, привязанным к содержимому доставки и репозитории приложения. Все остальные PR
+проверяет SRE: любые другие изменения, доставки без подтверждения и доставки самого сервиса.
 Метка `no-automerge` на PR оставляет его на ревью.
 
 Отключить автомёрдж: убрать `self-service-approver` из списков апрува и merge защиты `master`.
