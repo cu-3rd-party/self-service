@@ -1,6 +1,6 @@
 repository: cu3rd/cats-challenge
-tag: 6c5f839efa66f71a9976f38ed7e9ee36df7d4c2b
+tag: 0f64fc75b4544b0bdbd44b681c7224c2a0c8ad78
 env:
-  WORKER_ENABLED: 'true'
-  DEMO_ENABLED: 'true'
+  WORKER_ENABLED: "true"
+  DEMO_ENABLED: "true"
 sealedEnv: {}
