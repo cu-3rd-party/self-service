@@ -1,0 +1,13 @@
+name: hello
+team: ss-demo
+envs:
+  prod:
+    apps:
+      web:
+        repo: ss-demo/hello
+        image: git.cu3rd.ru/ss-demo/hello
+        tag: initial
+        ingress:
+          - {domain: ss-demo.cu3rd.ru, targetPort: 8080}
+
+
