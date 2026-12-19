@@ -1,11 +1,12 @@
 # HRen — агент поиска работы: Mini App, бот, worker и Go-коллектор в одном образе
 # (Redis-очередь живёт в контейнере: self-service не даёт managed Redis).
-# Бот ходит в api.telegram.org только из xgrm (как aircul-bot).
+# Зона grm: xgrm-ноды флапают (NotReady, kubelet недоступен apiserver'у), api.telegram.org
+# доступен и с grm (проверено), образ тянется с локального registry без таймаутов.
 name: hren
 team: sre
 envs:
   prod:
-    zone: xgrm
+    zone: grm
     quota: {cpu: 2, memory: 4Gi, storage: 5Gi}
     postgres:
       enabled: true
