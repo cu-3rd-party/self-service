@@ -9,11 +9,10 @@ envs:
       enabled: true
       targetEnv: PASTE_DB_DSN
       format: url
-    # содержимое вставок: квота бакета ограничивает общий объём, а не диск pg-grm
-    s3:
+    # содержимое вставок: холодное хранилище s3tg (Telegram); метаданные — в pg-grm
+    coldStorage:
       enabled: true
       targetEnvPrefix: PASTE_S3_
-      quotaBytes: 5368709120
     apps:
       web:
         repo: cu3rd/paste
