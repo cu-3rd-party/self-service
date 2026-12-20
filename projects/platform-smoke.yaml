@@ -11,6 +11,9 @@ envs:
     s3:
       enabled: true
       targetEnvPrefix: S3__
+    coldStorage:
+      enabled: true
+      targetEnvPrefix: COLD_
     apps:
       probe:
         repo: cu3rd/self-service
