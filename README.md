@@ -296,15 +296,20 @@ envs:
 Ключ выводится из мастер-секрета платформы, поэтому в Kubernetes Secret пароль
 не хранится, а бакет создаётся при первом обращении. Это холодный архив:
 одна копия, нет versioning/lifecycle, запись и чтение идут через Telegram.
+Endpoint работает только в path-style, поэтому в клиенте нужен
+`addressing_style: path` (для AWS CLI — `--endpoint-url` и
+`aws configure set default.s3.addressing_style path`).
 
 Пример:
 
 ```python
 import boto3
+from botocore.config import Config
 s3 = boto3.client("s3", endpoint_url=os.environ["COLD_URL"],
                   aws_access_key_id=os.environ["COLD_ACCESS_KEY"],
                   aws_secret_access_key=os.environ["COLD_SECRET_KEY"],
-                  region_name=os.environ["COLD_REGION"])
+                  region_name=os.environ["COLD_REGION"],
+                  config=Config(s3={"addressing_style": "path"}))
 s3.put_object(Bucket=os.environ["COLD_BUCKET_NAME"], Key="backup.tar.zst", Body=data)
 ```
 
