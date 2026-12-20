@@ -1,0 +1,37 @@
+name: s3tg
+team: sre
+envs:
+  prod:
+    zone: grm
+    quota: {cpu: 1, memory: 1Gi, storage: 128Mi}
+    # метаданные холодного хранилища; прямой коннект к pg-grm без pooler'а
+    postgres:
+      enabled: true
+      pooler: false
+      targetEnv: S3TG_DATABASE_URL
+      format: url
+    apps:
+      api:
+        repo: cu3rd/s3tg
+        image: git.cu3rd.ru/cu3rd/s3tg
+        tag: initial
+        port: 9000
+        ingress:
+          - domain: s3tg.cu3rd.ru
+            targetPort: 9000
+        secrets:
+          S3TG_ACCESS_KEY: S3TG_ACCESS_KEY
+          S3TG_SECRET_KEY: S3TG_SECRET_KEY
+          S3TG_CRYPTO_KEY: S3TG_CRYPTO_KEY
+          S3TG_COLD_KEY_MASTER: S3TG_COLD_KEY_MASTER
+          S3TG_TELEGRAM_BOT_TOKEN: S3TG_TELEGRAM_BOT_TOKEN
+          S3TG_TELEGRAM_CHAT_ID: S3TG_TELEGRAM_CHAT_ID
+        variables:
+          S3TG_BLOB_BACKEND: S3TG_BLOB_BACKEND
+          RUST_LOG: RUST_LOG
+        values:
+          replicas: 1
+          probes: {path: /healthz}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 512Mi}

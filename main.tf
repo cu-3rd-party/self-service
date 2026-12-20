@@ -29,6 +29,28 @@ module "s3" {
   namespace = module.project[each.key].namespace
   config    = each.value.s3
 }
+locals {
+  cold_storage_environments = { for k, e in local.environments : k => e.coldStorage if try(e.coldStorage.enabled, false) }
+}
+resource "terraform_data" "cold_storage_configuration" {
+  input = sort(keys(local.cold_storage_environments))
+  lifecycle {
+    precondition {
+      condition     = length(local.cold_storage_environments) == 0 || var.cold_storage_master != ""
+      error_message = "coldStorage requires TF_VAR_cold_storage_master in /etc/cu3rd-self-service/runtime.env on nxs."
+    }
+  }
+}
+module "cold_storage" {
+  source     = "./modules/cold_storage"
+  for_each   = local.cold_storage_environments
+  name       = each.key
+  namespace  = module.project[each.key].namespace
+  url        = var.cold_storage_url
+  master     = var.cold_storage_master
+  config     = each.value
+  depends_on = [terraform_data.cold_storage_configuration]
+}
 # The LiteLLM admin key is already in the cluster (delivered with ai-gateway), so nothing is configured on nxs.
 data "kubernetes_secret_v1" "litellm" {
   count = length([for e in local.environments : 1 if try(e.ai.enabled, false)]) > 0 ? 1 : 0

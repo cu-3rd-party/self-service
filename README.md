@@ -276,6 +276,38 @@ S3 — RustFS на https://storage.cu3rd.ru (grm), path-style, region `us-east-1
 Системные пароли лежат в Kubernetes Secrets и зашифрованном OpenTofu state, не в Git
 и не в Forgejo Secrets. Из интерфейса Forgejo их посмотреть нельзя.
 
+## Холодное хранилище (Telegram)
+
+Сервис `s3tg` (S3 API на `https://s3tg.cu3rd.ru`, path-style, region `us-east-1`)
+хранит чанки в приватном Telegram-канале, метаданные — в общей базе `pg-grm`.
+Окружение заказывает себе доступ:
+
+```yaml
+envs:
+  prod:
+    coldStorage:
+      enabled: true
+      targetEnvPrefix: COLD_   # по умолчанию COLD_
+```
+
+В контейнер попадают `COLD_ACCESS_KEY`, `COLD_SECRET_KEY`, `COLD_URL`,
+`COLD_BUCKET_NAME`, `COLD_REGION`. Доступы свои у каждого окружения: ключ
+`ss-<проект>-<env>` может работать только со своим бакетом и не видит чужие.
+Ключ выводится из мастер-секрета платформы, поэтому в Kubernetes Secret пароль
+не хранится, а бакет создаётся при первом обращении. Это холодный архив:
+одна копия, нет versioning/lifecycle, запись и чтение идут через Telegram.
+
+Пример:
+
+```python
+import boto3
+s3 = boto3.client("s3", endpoint_url=os.environ["COLD_URL"],
+                  aws_access_key_id=os.environ["COLD_ACCESS_KEY"],
+                  aws_secret_access_key=os.environ["COLD_SECRET_KEY"],
+                  region_name=os.environ["COLD_REGION"])
+s3.put_object(Bucket=os.environ["COLD_BUCKET_NAME"], Key="backup.tar.zst", Body=data)
+```
+
 ## Доступ к LLM (OpenRouter)
 
 Платформа держит общий аккаунт OpenRouter и прокси LiteLLM на `https://ai.cu3rd.ru`

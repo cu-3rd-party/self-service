@@ -41,6 +41,17 @@ variable "litellm_key_secret" {
   type        = string
   default     = "cu3rd-ai-gateway-prod/ai-gateway-prod-litellm-env"
 }
+variable "cold_storage_url" {
+  description = "Public S3 endpoint of the cold storage (project s3tg)."
+  type        = string
+  default     = "https://s3tg.cu3rd.ru"
+}
+variable "cold_storage_master" {
+  description = "Master secret for derived ss-<bucket> keys; configured outside Git in /etc/cu3rd-self-service/runtime.env on nxs."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
 variable "chart_revision" {
   description = "Immutable commit containing the reviewed application chart."
   type        = string
