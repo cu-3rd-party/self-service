@@ -36,5 +36,7 @@ envs:
           replicas: 1
           probes: {path: /healthz}
           resources:
-            requests: {cpu: 20m, memory: 64Mi}
-            limits: {cpu: 500m, memory: 512Mi}
+            # 16 МиБ чанк держится в памяти дважды (открытый + зашифрованный),
+            # 4 параллельные загрузки + буферы — 512Mi давал OOMKilled
+            requests: {cpu: 20m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 768Mi}
