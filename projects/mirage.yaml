@@ -1,0 +1,28 @@
+# Mirage OCR: статика с моделью Mirage (Cactus Compute) — распознавание текста
+# целиком в браузере (Cactus 4.0 в WebAssembly, веса в Cache Storage клиента).
+# Образ — nginx с запечёнными весами, приватный пакет pxc1984/mirage-ocr
+# (pull-секрет запечатан под ns cu3rd-mirage-prod, имя mirage-prod-web-pull).
+name: mirage
+team: sre
+envs:
+  prod:
+    zone: nxs
+    # запас под surge при RollingUpdate и solver cert-manager (100m/64Mi)
+    quota: {cpu: 1, memory: 512Mi, storage: 128Mi}
+    apps:
+      web:
+        repo: pxc1984/mirage-ocr
+        image: git.cu3rd.ru/pxc1984/mirage-ocr
+        tag: initial
+        port: 8080
+        ingress:
+          - domain: mirage.cu3rd.ru
+            targetPort: 8080
+        values:
+          sealedPullSecret: AgAA393ij/4vuK3m6dTemGZ9oyB8YTtypcPEebC0HfgE7xBb3EZ+gq1HrVkj/6NW8TBO7mtuScnS8UpRp4iAvawZJX1k1GqQruN/ub3KE9DRugjxys1pNvrHnkDHfGZHMFk8trDaUzEg22VlWddJWmQv86Q12N6ZEDfJ7Oa9rn/GWTanl+e4k7RKsVejQ9SmW1rWxg9grlhinGRtJ1fmzlLTGRtlQDuzwMhIPkh2R58X5Ulh/xzXjpUL5eHVv5NNy6KbILVvyNuTg7aqSYOsz0c6nT9wwJk2/7MQxgH4xXYsvTI2O1ySvRwCOfccIKLl5CRIazOJO70oT7gT9OWoeIPETZr7DuYm1WIXRDxNqhvzJLczJ97CAameBJ6WyVm80DIg1Ed7k8MZWUBb4e0wn535+/jbp2HItEUsmHYi7f2pjF1/5U+cw/yaORQeAHPggd6CYyB2g0SzrVPAjhnW0SDFmKM7k136puFhvV/lv7Pjb+0U+GjRMdUH4+LqB6RoQN/tv+zd/pRw7wiBMcBWOEDdo1gG9MZJye8CmMagAvs9B88UPAtVbVm9lSvGc2bMeDxGs6krq6kIvKrP0g/qik2XNZ9q67kPdVP2+xVvHeOZ0VuNQcIwIGJ1RxQPqMn0UHXGWSQNBBncJZm/kwOtWMY/9vLuEsyVcv7ljI49MFvxaZzyrWwvBi4pVku2LsZ1FXlOXHdYTBbMFtpRTMo5qihzs/AeKRjxM0X0cM9N4zB009yBk6D2Mx9QrPdmWQSeWP9zRdcwBPObJJyrYHeFKsyAZF1IczNqyVkpK1Gkke5DRruqXisqtZvdKE2trq3DePxnbjMznbY=
+          replicas: 1
+          probes: {path: /healthz}
+          resources:
+            # отдача статики: 21.6 МБ весов уходят через sendfile
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
