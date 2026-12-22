@@ -1,0 +1,32 @@
+name: empyreum
+team: mrpuzzles-man
+envs:
+  test:
+    zone: xgrm
+    quota: {cpu: 0.5, memory: 512Mi, storage: 1Gi}
+    apps:
+      vat:
+        repo: MrPuzzles-man/Empyreum
+        image: git.cu3rd.ru/mrpuzzles-man/empyreum
+        tag: 10b836a85935d685ffd2cca7a35df9e5bbc1208f
+        port: 8080
+        secrets:
+          VAT_TEST_BOT_TOKEN: VAT_TEST_BOT_TOKEN
+          VAT_DATA_KEY: VAT_DATA_KEY
+          GROQ_API_KEY: GROQ_API_KEY
+          OPENROUTER_API_KEY: OPENROUTER_API_KEY
+        variables:
+          VAT_TEST_BOT_ID: VAT_TEST_BOT_ID
+          VAT_TEST_OWNER_ID: VAT_TEST_OWNER_ID
+          GROQ_FREE_CONFIRMED: GROQ_FREE_CONFIRMED
+          OPENROUTER_FREE_CONFIRMED: OPENROUTER_FREE_CONFIRMED
+        values:
+          sealedPullSecret: AgBQgFOeanxcVMIW1Y/aZxe7fUqyKzNnyrcGnKAopnhEMFVxPBt1jDc9tpQ05XMxt+MV/EVmd52KMshPGVS+Nhc0dhNVNU03TXamcDZasTBDMIVrEIN7mcgFws+kw1y64uamNxFdoZroqRVRYqAMzg1c+azbhfwrr3eGCGllFOSwknkzf5fZXLi5L5eAg7h6Xy9ewWiDORIA9Lnj2VJxKTUoOUIUZqPrNbF71B4JLzjrV0ylLNaQdJFWLZPgAx4XrsNI8qrNl/Tv55fsa10fULHabbsr+CxrgQHAQSLRG8jB6mlJC3BPS3BI6p99pcI/r7DRCHBaa/AydxBKG3jHEGTqjAtkxWc9cPaPTH3G6mKPNDx/oWo0lawIeQ7/mGt8V20hNwKQsPCEExN/p6NA4mzYKO1gITLMk+NXjagcw76T8z9S3K8D1YvaQyWZMPuf7fy3Jcm0c3wMPN/wanSOkky2rgenG/F/QGknKol+M7ZboPmr3fTMtyeXEpqlbJQn7fK94SCFYTKH+fi4cKfs12nCdl1+Stl57QUaWDiUnH1+LcFv7dLFOafsTs+j43NVCCZLgZfTaR9oDV02r4OKJz9GKKyA1evk47djN9WT0hX9mxtvA/o1DUQMX7byiaudadPXm2F/G7kQydDOLDOaIErnCv+E7SYD/YeeyxwhAen0kcdJNd22jDJ0TxaI5d7bLy1kqyog7ebia/BV6qwSbuzSyxlJaFinLYQP5KTU8sgWinY5/AdvbvEJYQ4FNgN5rxoJg8bKrxDyN2B72QuQ9LEq2vieLwJRc2AKXqbAzj+HGnk9BygC2NZeY1sT0HkCzeIeQg2uwbUSsrrxCQuTqHeuMw==
+          replicas: 1
+          strategy: Recreate
+          probes: {path: /healthz}
+          resources:
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          persistence:
+            data: {path: /data, size: 1Gi}
