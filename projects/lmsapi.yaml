@@ -136,8 +136,13 @@ envs:
           # smart-инструменты: соседние сервисы по внутренним адресам кластера
           MCP_EXAMS_URL: MCP_EXAMS_URL
           MCP_SWAP_URL: MCP_SWAP_URL
+          # админка: неугадываемый префикс путей (/a1b2c3d4/admin), логин admin
+          MCP_ADMIN_PREFIX: MCP_ADMIN_PREFIX
         secrets:
           MCP_INTERNAL_TOKEN: LMSAPI_INTERNAL_TOKEN
+          # пароль мастер-аккаунта и ключ подписи JWT админки
+          MCP_ADMIN_PASSWORD: MCP_ADMIN_PASSWORD
+          MCP_ADMIN_JWT_SECRET: MCP_ADMIN_JWT_SECRET
         values:
           replicas: 1
           probes: {path: /api/v1/health}
