@@ -30,3 +30,41 @@ envs:
             limits: {cpu: 500m, memory: 256Mi}
           persistence:
             data: {path: /data, size: 1Gi}
+  prod:
+    zone: xgrm
+    quota: {cpu: 2, memory: 4Gi, storage: 4Gi}
+    apps:
+      vat:
+        repo: MrPuzzles-man/Empyreum
+        image: git.cu3rd.ru/mrpuzzles-man/empyreum-vat
+        tag: 3be9d877750e59d853453a11753889465fc2cb60
+        port: 8080
+        ssh:
+          login: empyreum-prod-vat
+          user: vat
+          port: 2222
+          authorizedKeys:
+            - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKGCVouzsYGWkZgvtfq9g/Wu6fSxzo4hng36MHIR/3iw empyreum-vat-migration
+        secrets:
+          TELEGRAM_BOT_TOKEN: VAT_PROD_BOT_TOKEN
+          VAT_DATA_KEY: VAT_PROD_DATA_KEY
+          GROQ_API_KEY: GROQ_API_KEY
+          YANDEX_LOGIN: VAT_PROD_YANDEX_LOGIN
+          YANDEX_PASSWORD: VAT_PROD_YANDEX_PASSWORD
+        variables:
+          VAT_OWNER_ID: VAT_PROD_OWNER_ID
+          TELEGRAM_SOURCE: VAT_PROD_TELEGRAM_SOURCE
+          VAT_INFERENCE: VAT_PROD_INFERENCE
+          VAT_GROQ_PERSONAL_APPROVED: VAT_PROD_GROQ_PERSONAL_APPROVED
+          GROQ_FREE_CONFIRMED: GROQ_FREE_CONFIRMED
+          YANDEX_CALENDAR: VAT_PROD_YANDEX_CALENDAR
+        values:
+          sealedPullSecret: AgCOjbxChIsiX4M2U0RDkNghrgNAPcJUTqn0wLfytwZyt6livMCV65bzjlIamswKA1WgIb0LK/g/LTw1AuFBElNpbpp7Nt7j9mafLLePKDUhpnKFksCSU9BTtF94rwLtvcDmfHmOkka+8giCTokvlzsKiWTa7HUzLGdYOKe1CLQ53+NHm4wzq0jdDM1uRTkI2Z9c/0BW8/9+U/4EIu2RdvhhgK31ZKkyx3rIj++BjslHQs2s9DO8UV0o/wL4NLiz0FE8FOiEy4gMSpxfNw3a4ZCsotEeXPncfEdO3H2S8U2fS4OANruwqawi/MHofGSWv0JkHfwOJ4HYJ0H7NHbwbZDjWrkLmkPIeHCGOn1Im7o2g9cAp8+x1HxanvOcYTrwE4C9mlp/TbOyMti0uqKw5XQLqi96VDRL8jT63zWhMfM3cP3YgA68ZqKOeA53N4hYXQuxZ28L4Wrk9bDl2Pdhar97eVVp2otav+7c28qqjGG7BKodRWteuztcmbLy7sQnTmOQ4amGQ1pTnE7ccFnrFRSWbIXfwFtQIVcXviZDpiVSWSUeaVG+TvxCjR4WhEseM2O7bx5Zt9rKS11ju6wvD/MzlXdqoj67mAdoC3p05M224y3GfionytdcZBZZNIAadtGoOLWfAHiNaIPhsS3nOlzAid9P60MDxf1a4z+x8xenMQPSbUlfCK4VIdM7JfFJjEkIzNc8sBt+T/2DYzPjDeO0gNb7q9H8mX88+LEpbT8g169wjQt/DzJ6kLusebChQ9sBDjtnf681dEZex9km8OlPVtd1cmm3m4iRQULNRPMWB8sa+jC7U84tbnVVggyc+119MTYidHSZ3QKj5OdO6eodSaQ=
+          replicas: 1
+          strategy: Recreate
+          probes: {path: /healthz}
+          resources:
+            requests: {cpu: 100m, memory: 768Mi}
+            limits: {cpu: 2, memory: 4Gi}
+          persistence:
+            data: {path: /data, size: 4Gi}
