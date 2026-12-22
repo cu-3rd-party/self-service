@@ -1,0 +1,41 @@
+# Диск cu3rd: веб-интерфейс «Google Drive» (cu3rd/drive, Go + chi + xorm).
+# Метаданные — в pg-grm, содержимое файлов — в холодном s3tg (Telegram).
+# Вход — Forgejo OAuth2: client_id/secret лежат в Actions репозитория приложения.
+name: drive
+team: sre
+envs:
+  prod:
+    zone: nxs
+    # запас под surge-под при RollingUpdate (лимит 500m/384Mi)
+    quota: {cpu: 1, memory: 768Mi, storage: 128Mi}
+    postgres:
+      enabled: true
+      targetEnv: DRIVE_DB_DSN
+      format: url
+      # приложению нужны только обычные запросы — transaction pooler подходит
+      pooler: true
+    coldStorage:
+      enabled: true
+      targetEnvPrefix: COLD_
+    apps:
+      web:
+        repo: cu3rd/drive
+        image: git.cu3rd.ru/cu3rd/drive
+        tag: initial
+        port: 8080
+        ingress:
+          - domain: drive.cu3rd.ru
+            targetPort: 8080
+        variables:
+          # внешний адрес: redirect_uri OAuth и публичные ссылки /s/<token>
+          DRIVE_BASE_URL: DRIVE_BASE_URL
+          DRIVE_OIDC_CLIENT_ID: DRIVE_OIDC_CLIENT_ID
+        secrets:
+          DRIVE_OIDC_CLIENT_SECRET: DRIVE_OIDC_CLIENT_SECRET
+        values:
+          replicas: 1
+          # liveness не должен зависеть от Postgres: /api/health ходит в БД
+          probes: {path: /api/health, livenessPath: /health/live, timeoutSeconds: 5}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {cpu: 500m, memory: 384Mi}
