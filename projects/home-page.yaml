@@ -22,6 +22,8 @@ envs:
           FORGEJO_URL: GIT_SERVER_URL
         secrets:
           ADMIN_PASSWORD: ADMIN_PASSWORD
+          # токен cu3rd-ci (read:organization): полный список участников org виден только с ним
+          FORGEJO_TOKEN: STATS_TOKEN
         values:
           replicas: 1
           # SQLite на томе: два пода на одном файле нельзя
@@ -30,5 +32,6 @@ envs:
           persistence:
             data: {path: /data, size: 1Gi}
           resources:
-            requests: {cpu: 25m, memory: 128Mi}
-            limits: {cpu: 500m, memory: 512Mi}
+            # лимит с запасом: индексатор Forgejo (архив + подсчёт строк) живёт в этом же процессе
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 900m, memory: 640Mi}
