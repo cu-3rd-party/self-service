@@ -1,0 +1,34 @@
+# Главный сайт платформы: каталог расширений cu3rd (cu3rd/home-page, SvelteKit + SQLite).
+# Домен — apex cu3rd.ru; это единственный проект, которому валидатор разрешает корень зоны.
+name: home-page
+team: members
+envs:
+  prod:
+    zone: grm
+    # запас под surge-под и HTTP-01 solver cert-manager
+    quota: {cpu: 1, memory: 768Mi, storage: 2Gi}
+    apps:
+      web:
+        repo: cu3rd/home-page
+        image: git.cu3rd.ru/cu3rd/home-page
+        tag: initial
+        port: 8080
+        ingress:
+          - domain: cu3rd.ru
+            targetPort: 8080
+        variables:
+          SITE_URL: SITE_URL
+          ORIGIN: SITE_URL
+          FORGEJO_URL: GIT_SERVER_URL
+        secrets:
+          ADMIN_PASSWORD: ADMIN_PASSWORD
+        values:
+          replicas: 1
+          # SQLite на томе: два пода на одном файле нельзя
+          strategy: Recreate
+          probes: {path: /api/health, timeoutSeconds: 3}
+          persistence:
+            data: {path: /data, size: 1Gi}
+          resources:
+            requests: {cpu: 25m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}

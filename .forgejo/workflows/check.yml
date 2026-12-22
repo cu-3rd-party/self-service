@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - run: |
           cd "$RUNNER_TEMP"
-          curl -fsSL -o validator.tar.gz https://git.cu3rd.ru/cu3rd/self-service-validator/releases/download/v1.1.1/validator-v1.1.1-linux-amd64.tar.gz
+          curl -fsSL -o validator.tar.gz https://git.cu3rd.ru/cu3rd/self-service-validator/releases/download/v1.1.2/validator-v1.1.2-linux-amd64.tar.gz
           tar -xzf validator.tar.gz
           install -m 755 validator-linux-amd64 /usr/local/bin/validator
       - run: validator validate .

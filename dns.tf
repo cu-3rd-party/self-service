@@ -103,3 +103,9 @@ import {
   to = cloudflare_dns_record.app["cinema.cu3rd.ru"]
   id = "${var.cloudflare_zone_id}/11930049b034bf980307c7ed7af67a21"
 }
+# Apex cu3rd.ru был создан вручную как proxied-редирект на app.pdfbrain.ai; теперь это
+# главный сайт платформы (home-page на grm) — запись забираем под управление self-service.
+import {
+  to = cloudflare_dns_record.app["cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/09432bb4dd029420563ae9a91875bf2b"
+}
