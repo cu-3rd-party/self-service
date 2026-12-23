@@ -96,7 +96,6 @@ envs:
         ingress:
         - domain: clubs.cu3rd.ru
           targetPort: 8000
-          paths: [/health]
         ssh:
           login: cu-clubs-prod
           user: app
