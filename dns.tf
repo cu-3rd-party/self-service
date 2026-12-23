@@ -9,6 +9,13 @@ locals {
   ]])
   # Multiple paths/apps may share a domain within an environment; one A record.
   domain_zones = { for route in local.ingress_domains : route.domain => route.zone... }
+  # Точечные исключения: домены, вход которых идёт через Traefik nxs, хотя
+  # приложение живёт на другом узле (домашний узел за NAT — не хотим зависеть
+  # от проброса портов и внешнего адреса провайдера). Остальные домены зоны
+  # продолжают ходить на её собственный адрес.
+  ingress_address_overrides = {
+    "vibe.cu3rd.ru" = "nxs"
+  }
   zone_addresses = {
     # 85.192.48.255 (основной адрес nxs) недоступен из РФ с 2026-11-07, 2.26.191.8 — второй адрес nxs
     nxs = "2.26.191.8"
@@ -17,9 +24,7 @@ locals {
     xgrm = "87.120.126.156"
     # home: своего Traefik нет — вход через Traefik nxs
     home = "85.192.48.255"
-    # altu (домашний узел, за NAT МГТС): своего Traefik наружу не отдаём — вход через
-    # Traefik nxs, чтобы домены не зависели от проброса портов и адреса МГТС.
-    altu = "2.26.191.8"
+    altu = "95.165.87.112"
   }
 }
 # Вход SSH-шлюза (homelab ssh-gateway/, hostPort 8222 на grm): ssh -p 8222 <логин>@ssh.cu3rd.ru
@@ -47,7 +52,7 @@ resource "cloudflare_dns_record" "app" {
   zone_id    = var.cloudflare_zone_id
   name       = each.key
   type       = "A"
-  content    = local.zone_addresses[each.value[0]]
+  content    = local.zone_addresses[lookup(local.ingress_address_overrides, each.key, each.value[0])]
   ttl        = 120
   proxied    = false
   comment    = "Managed by cu3rd/self-service; TLS terminates at Traefik"
