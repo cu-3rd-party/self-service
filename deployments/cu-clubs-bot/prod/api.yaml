@@ -1,5 +1,5 @@
 repository: culture/cu-clubs-bot
-tag: ae711e0da03a77b950744a8268600ee017c9aff4
+tag: 3297c99b00cc10061aa73b04c671d459b3117cb1
 env:
   CU_CLUBS_ENVIRONMENT: production
   CU_CLUBS_HOST: 0.0.0.0
