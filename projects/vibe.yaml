@@ -39,6 +39,11 @@ envs:
           HTTP_PROXY: EGRESS_PROXY
           HTTPS_PROXY: EGRESS_PROXY
           NO_PROXY: NO_PROXY
+          # OpenAI-совместимые CLI-агенты (Qwen Code, OpenCode, aider) читают эти
+          # имена из env: агент, поставленный в рантайме в ~/.local, работает с
+          # ключом модели без ручной настройки. Per-user ключи — Settings → Agents.
+          OPENAI_BASE_URL: LLM_PROXY_BASE_URL
+          OPENAI_MODEL: LLM_PROXY_MODEL
         # Секреты приходят из Actions-секретов репозитория (платформа их запечатывает):
         # пароль страницы /pair, токен командного аккаунта vibecoder и ключ к
         # llm-proxy.spirit.culab.ru (модель qwen/qwen3.6-flash для Qwen Code).
@@ -46,6 +51,8 @@ envs:
           ORCA_SETUP_PASSWORD: ORCA_SETUP_PASSWORD
           FORGEJO_TOKEN: VIBECODER_TOKEN
           LLM_PROXY_API_KEY: LLM_PROXY_API_KEY
+          # то же значение под именем, которое ждут OpenAI-совместимые CLI
+          OPENAI_API_KEY: LLM_PROXY_API_KEY
         values:
           replicas: 1
           # PVC local-path (RWO) + один экземпляр Orca
