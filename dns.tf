@@ -109,3 +109,13 @@ import {
   to = cloudflare_dns_record.app["cu3rd.ru"]
   id = "${var.cloudflare_zone_id}/09432bb4dd029420563ae9a91875bf2b"
 }
+# Записи musicclub.cu3rd.ru и dev.musicclub.cu3rd.ru созданы вручную для прежнего
+# GitOps-деплоя musicclub (тот же адрес grm). После первого apply блоки можно убрать.
+import {
+  to = cloudflare_dns_record.app["musicclub.cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/5c30b659b81e1318c10387fba9cdc2a3"
+}
+import {
+  to = cloudflare_dns_record.app["dev.musicclub.cu3rd.ru"]
+  id = "${var.cloudflare_zone_id}/46c8eaca35dcd64e151ac12f4d793ac4"
+}
