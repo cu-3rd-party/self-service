@@ -14,6 +14,10 @@ team: sre
 envs:
   dev:
     zone: grm
+    # Yandex Music не отдаётся из РФ (451) — обложки идут через egress-прокси xmsk
+    # (HTTP на нестандартном порту, стандартный 80/443 isolate не покрывает).
+    extraEgress:
+      - {cidr: 109.120.137.209/32, ports: [18701]}
     # limits 1 + 0.5 CPU / 1.5Gi + 192Mi, квота с запасом под surge
     quota: {cpu: 3, memory: 4Gi, storage: 4Gi}
     apps:
@@ -83,6 +87,8 @@ envs:
             limits: {cpu: 500m, memory: 192Mi}
   prod:
     zone: grm
+    extraEgress:
+      - {cidr: 109.120.137.209/32, ports: [18701]}
     quota: {cpu: 3, memory: 4Gi, storage: 4Gi}
     apps:
       backend:
