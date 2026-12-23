@@ -1,0 +1,8 @@
+repository: cu3rd/musicclub
+tag: d52b4df57f87db7e65e606fbaff306d8a8fd4469
+env:
+  API_URL: https://dev.musicclub.cu3rd.ru
+  API_SSR_URL: http://musicclub-dev-backend
+  HOST: 0.0.0.0
+  PORT: "5173"
+sealedEnv: {}
