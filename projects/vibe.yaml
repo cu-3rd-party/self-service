@@ -9,6 +9,13 @@ team: sre
 envs:
   prod:
     zone: altu
+    # Egress только через tinyproxy на nxs (изоляция isolate разрешает наружу лишь
+    # 80/443, а нода altu режет прямой выход ipset-цепочкой VIBE-EGRESS). CNI матчит
+    # политику по post-DNAT-адресу, поэтому правило — по ns/подам прокси, не по ClusterIP.
+    extraEgress:
+      - namespace: egress
+        podSelector: {app: egress-nxs}
+        ports: [8888]
     quota: {cpu: 5, memory: 10Gi, storage: 15Gi}
     apps:
       web:
@@ -33,10 +40,12 @@ envs:
           HTTPS_PROXY: EGRESS_PROXY
           NO_PROXY: NO_PROXY
         # Секреты приходят из Actions-секретов репозитория (платформа их запечатывает):
-        # пароль страницы /pair и токен командного аккаунта vibecoder.
+        # пароль страницы /pair, токен командного аккаунта vibecoder и ключ к
+        # llm-proxy.spirit.culab.ru (модель qwen/qwen3.6-flash для Qwen Code).
         secrets:
           ORCA_SETUP_PASSWORD: ORCA_SETUP_PASSWORD
           FORGEJO_TOKEN: VIBECODER_TOKEN
+          LLM_PROXY_API_KEY: LLM_PROXY_API_KEY
         values:
           replicas: 1
           # PVC local-path (RWO) + один экземпляр Orca
