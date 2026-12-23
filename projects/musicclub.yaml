@@ -36,7 +36,8 @@ envs:
           ASPNETCORE_ENVIRONMENT: ASPNETCORE_ENVIRONMENT
           ASPNETCORE_URLS: ASPNETCORE_URLS
           Logging__LogLevel__Default: LOG_LEVEL_DEFAULT
-          RehearsalReports__Enabled: REHEARSAL_REPORTS_ENABLED
+          # на dev ежемесячные отчёты не шлём (в ручном стенде их не было)
+          RehearsalReports__Enabled: DEV_REHEARSAL_REPORTS_ENABLED
           Telegram__SkipChatMembershipCheck: TELEGRAM_SKIP_CHAT_MEMBERSHIP_CHECK
           Telegram__WebAppUrl: DEV_WEB_BASE_URL
           Telegram__WebhookUrl: DEV_WEBHOOK_URL
