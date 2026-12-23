@@ -1,0 +1,152 @@
+# Музклуб ЦУ (cu3rd/musicclub): .NET-бэкенд с Telegram-ботом и синхронизацией
+# Яндекс.Календаря + SvelteKit-фронтенд с SSR. Один домен: /api — бэкенд, / — фронтенд
+# (более длинный префикс выигрывает у Traefik).
+#
+# Бот работает на вебхуке, но держит persistent-профиль Chromium и очередь апдейтов
+# в памяти процесса: одна реплика, стратегия Recreate, RWO-том под cookies
+# (persistence yandex → /app/data/yandex).
+#
+# База остаётся на pg-grm (musicclub_prod / musicclub_dev, CNPG): подключение
+# приходит секретом <ENV>_DB_CONNECTION, ресурс postgres здесь не заводим —
+# иначе self-service создал бы одноимённую пустую БД рядом с рабочей.
+name: musicclub
+team: sre
+envs:
+  dev:
+    zone: grm
+    # limits 1 + 0.5 CPU / 1.5Gi + 192Mi, квота с запасом под surge
+    quota: {cpu: 3, memory: 4Gi, storage: 4Gi}
+    apps:
+      backend:
+        repo: cu3rd/musicclub
+        image: git.cu3rd.ru/cu3rd/musicclub-backend
+        tag: initial
+        port: 8080
+        # Prometheus: /metrics на отдельном Kestrel (prometheus-net)
+        metrics: {enabled: true, port: 8082, path: /metrics}
+        ingress:
+          - domain: dev.musicclub.cu3rd.ru
+            targetPort: 8080
+            paths: [/api]
+        variables:
+          ASPNETCORE_ENVIRONMENT: ASPNETCORE_ENVIRONMENT
+          ASPNETCORE_URLS: ASPNETCORE_URLS
+          Logging__LogLevel__Default: LOG_LEVEL_DEFAULT
+          RehearsalReports__Enabled: REHEARSAL_REPORTS_ENABLED
+          Telegram__SkipChatMembershipCheck: TELEGRAM_SKIP_CHAT_MEMBERSHIP_CHECK
+          Telegram__WebAppUrl: DEV_WEB_BASE_URL
+          Telegram__WebhookUrl: DEV_WEBHOOK_URL
+          YandexCalendar__LayerName: YANDEX_LAYER_NAME
+          YandexCalendar__Provider: YANDEX_PROVIDER
+          YandexCalendar__RefreshInterval: YANDEX_REFRESH_INTERVAL
+          YandexCalendar__SyncEnabled: YANDEX_SYNC_ENABLED
+        secrets:
+          Auth__Oidc__telegram__ClientId: DEV_OIDC_TELEGRAM_CLIENT_ID
+          Auth__Oidc__telegram__ClientSecret: DEV_OIDC_TELEGRAM_CLIENT_SECRET
+          ConnectionStrings__CuMusicClubDb: DEV_DB_CONNECTION
+          Security__Secret: DEV_SECURITY_SECRET
+          Telegram__BotToken: DEV_TELEGRAM_BOT_TOKEN
+          Telegram__BotUsername: DEV_TELEGRAM_BOT_USERNAME
+          Telegram__ChatId: DEV_TELEGRAM_CHAT_ID
+          Telegram__RoadieChatId: DEV_TELEGRAM_ROADIE_CHAT_ID
+          YandexCalendar__Cookie: DEV_YANDEX_COOKIE
+          YandexCalendar__LayerId: DEV_YANDEX_LAYER_ID
+          YandexCalendar__RoomIcsToken: DEV_YANDEX_ROOM_ICS_TOKEN
+          YandexMusic__ProxyUrl: YANDEX_MUSIC_PROXY_URL
+        values:
+          replicas: 1
+          strategy: Recreate
+          probes: {path: /health, timeoutSeconds: 5}
+          persistence:
+            yandex: {path: /app/data/yandex, size: 2Gi}
+          resources:
+            requests: {cpu: 80m, memory: 416Mi}
+            limits: {cpu: "1", memory: 1536Mi}
+      frontend:
+        repo: cu3rd/musicclub
+        image: git.cu3rd.ru/cu3rd/musicclub-frontend
+        tag: initial
+        port: 5173
+        ingress:
+          - domain: dev.musicclub.cu3rd.ru
+            targetPort: 5173
+        variables:
+          API_URL: DEV_WEB_BASE_URL
+          API_SSR_URL: DEV_API_SSR_URL
+          HOST: FRONTEND_HOST
+          PORT: FRONTEND_PORT
+        values:
+          replicas: 1
+          probes: {path: /}
+          resources:
+            requests: {cpu: 30m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+  prod:
+    zone: grm
+    quota: {cpu: 3, memory: 4Gi, storage: 4Gi}
+    apps:
+      backend:
+        repo: cu3rd/musicclub
+        image: git.cu3rd.ru/cu3rd/musicclub-backend
+        tag: initial
+        port: 8080
+        # Prometheus: /metrics на отдельном Kestrel (prometheus-net)
+        metrics: {enabled: true, port: 8082, path: /metrics}
+        ingress:
+          - domain: musicclub.cu3rd.ru
+            targetPort: 8080
+            paths: [/api]
+        variables:
+          ASPNETCORE_ENVIRONMENT: ASPNETCORE_ENVIRONMENT
+          ASPNETCORE_URLS: ASPNETCORE_URLS
+          Logging__LogLevel__Default: LOG_LEVEL_DEFAULT
+          RehearsalReports__Enabled: REHEARSAL_REPORTS_ENABLED
+          Telegram__MiniAppShortName: TELEGRAM_MINIAPP_SHORT_NAME
+          Telegram__SkipChatMembershipCheck: TELEGRAM_SKIP_CHAT_MEMBERSHIP_CHECK
+          Telegram__WebAppUrl: PROD_WEB_BASE_URL
+          Telegram__WebhookUrl: PROD_WEBHOOK_URL
+          YandexCalendar__LayerName: YANDEX_LAYER_NAME
+          YandexCalendar__Provider: YANDEX_PROVIDER
+          YandexCalendar__RefreshInterval: YANDEX_REFRESH_INTERVAL
+          YandexCalendar__SyncEnabled: YANDEX_SYNC_ENABLED
+        secrets:
+          Auth__Oidc__telegram__ClientId: PROD_OIDC_TELEGRAM_CLIENT_ID
+          Auth__Oidc__telegram__ClientSecret: PROD_OIDC_TELEGRAM_CLIENT_SECRET
+          ConnectionStrings__CuMusicClubDb: PROD_DB_CONNECTION
+          Security__Secret: PROD_SECURITY_SECRET
+          Telegram__BotToken: PROD_TELEGRAM_BOT_TOKEN
+          Telegram__BotUsername: PROD_TELEGRAM_BOT_USERNAME
+          Telegram__ChatId: PROD_TELEGRAM_CHAT_ID
+          Telegram__RoadieChatId: PROD_TELEGRAM_ROADIE_CHAT_ID
+          YandexCalendar__Cookie: PROD_YANDEX_COOKIE
+          YandexCalendar__LayerId: PROD_YANDEX_LAYER_ID
+          YandexCalendar__RoomIcsToken: PROD_YANDEX_ROOM_ICS_TOKEN
+          YandexMusic__ProxyUrl: YANDEX_MUSIC_PROXY_URL
+        values:
+          replicas: 1
+          strategy: Recreate
+          probes: {path: /health, timeoutSeconds: 5}
+          persistence:
+            yandex: {path: /app/data/yandex, size: 2Gi}
+          resources:
+            requests: {cpu: 70m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1536Mi}
+      frontend:
+        repo: cu3rd/musicclub
+        image: git.cu3rd.ru/cu3rd/musicclub-frontend
+        tag: initial
+        port: 5173
+        ingress:
+          - domain: musicclub.cu3rd.ru
+            targetPort: 5173
+        variables:
+          API_URL: PROD_WEB_BASE_URL
+          API_SSR_URL: PROD_API_SSR_URL
+          HOST: FRONTEND_HOST
+          PORT: FRONTEND_PORT
+        values:
+          replicas: 1
+          probes: {path: /}
+          resources:
+            requests: {cpu: 10m, memory: 80Mi}
+            limits: {cpu: 500m, memory: 192Mi}
