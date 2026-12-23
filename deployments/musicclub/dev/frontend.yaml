@@ -1,5 +1,5 @@
 repository: cu3rd/musicclub
-tag: d52b4df57f87db7e65e606fbaff306d8a8fd4469
+tag: ff86b0a70e4501ba0d2d41f231180d5923a2f39a
 env:
   API_URL: https://dev.musicclub.cu3rd.ru
   API_SSR_URL: http://musicclub-dev-backend
