@@ -1,0 +1,56 @@
+# Общий (командный) Orca — vibe.cu3rd.ru.
+# Образ cu3rd/orca-vibe: стандартный orca-server, но без kubectl/SSH-ключей и без
+# личных данных Hermes, работает под uid 10001 (self-service, restricted PodSecurity).
+# Нода altu — домашняя, за NAT МГТС: вход на домен и весь внешний HTTP(S)-трафик
+# идут через nxs (DNS-запись зоны altu указывает на nxs; egress через
+# egress-nxs.egress.svc.cluster.local:8888). Кластерных прав у инстанса нет.
+name: vibe
+team: sre
+envs:
+  prod:
+    zone: altu
+    quota: {cpu: 5, memory: 10Gi, storage: 15Gi}
+    apps:
+      web:
+        repo: cu3rd/orca-vibe
+        # Публичный пакет; тег = sha коммита в cu3rd/orca-vibe (собирает CI).
+        image: git.cu3rd.ru/cu3rd/orca-server
+        tag: initial
+        port: 8080
+        ingress:
+          - domain: vibe.cu3rd.ru
+            targetPort: 8080
+        # Статический env приходит только через Actions-переменные репозитория:
+        # PORT, ORCA_PAIRING_ADDRESS, FORGEJO_HOST, FORGEJO_USER, GIT_TERMINAL_PROMPT,
+        # EGRESS_PROXY (-> HTTP_PROXY/HTTPS_PROXY), NO_PROXY.
+        variables:
+          PORT: PORT
+          ORCA_PAIRING_ADDRESS: ORCA_PAIRING_ADDRESS
+          FORGEJO_HOST: GIT_FORGEJO_HOST
+          FORGEJO_USER: GIT_FORGEJO_USER
+          GIT_TERMINAL_PROMPT: GIT_TERMINAL_PROMPT
+          HTTP_PROXY: EGRESS_PROXY
+          HTTPS_PROXY: EGRESS_PROXY
+          NO_PROXY: NO_PROXY
+        # Секреты приходят из Actions-секретов репозитория (платформа их запечатывает):
+        # пароль страницы /pair и токен командного аккаунта vibecoder.
+        secrets:
+          ORCA_SETUP_PASSWORD: ORCA_SETUP_PASSWORD
+          FORGEJO_TOKEN: VIBECODER_TOKEN
+        values:
+          replicas: 1
+          # PVC local-path (RWO) + один экземпляр Orca
+          strategy: Recreate
+          # Orca/Electron под нагрузкой отвечает на /healthcheck дольше 1s —
+          # дефолтный таймаут пробы убивал контейнер.
+          probes: {path: /healthcheck, timeoutSeconds: 5}
+          # Electron/Chromium требуют больше дефолтных 64MiB /dev/shm
+          emptyDirs:
+            shm: /dev/shm
+          # Hermes home, журнал Orca, projects
+          persistence:
+            data: {size: 15Gi, path: /home/orca}
+          nodeSelector: {homelab/site: altu}
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "4", memory: 8Gi}

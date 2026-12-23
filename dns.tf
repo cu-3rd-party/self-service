@@ -9,6 +9,13 @@ locals {
   ]])
   # Multiple paths/apps may share a domain within an environment; one A record.
   domain_zones = { for route in local.ingress_domains : route.domain => route.zone... }
+  # Точечные исключения: домены, вход которых идёт через Traefik nxs, хотя
+  # приложение живёт на другом узле (домашний узел за NAT — не хотим зависеть
+  # от проброса портов и внешнего адреса провайдера). Остальные домены зоны
+  # продолжают ходить на её собственный адрес.
+  ingress_address_overrides = {
+    "vibe.cu3rd.ru" = "nxs"
+  }
   zone_addresses = {
     # 85.192.48.255 (основной адрес nxs) недоступен из РФ с 2026-11-07, 2.26.191.8 — второй адрес nxs
     nxs = "2.26.191.8"
@@ -45,7 +52,7 @@ resource "cloudflare_dns_record" "app" {
   zone_id    = var.cloudflare_zone_id
   name       = each.key
   type       = "A"
-  content    = local.zone_addresses[each.value[0]]
+  content    = local.zone_addresses[lookup(local.ingress_address_overrides, each.key, each.value[0])]
   ttl        = 120
   proxied    = false
   comment    = "Managed by cu3rd/self-service; TLS terminates at Traefik"
