@@ -107,6 +107,10 @@ envs:
           ASPNETCORE_ENVIRONMENT: ASPNETCORE_ENVIRONMENT
           ASPNETCORE_URLS: ASPNETCORE_URLS
           Logging__LogLevel__Default: LOG_LEVEL_DEFAULT
+          # Рекап года (wrapped, граф): доступ по логинам app_user."UserName" —
+          # владелец + все роуди (song_roadie ∪ roadie_ticket.accepted_by).
+          # Значение — Actions-переменная PROD_RECAP_ALLOWED_USERNAMES (CSV логинов).
+          Recap__AllowedUserNames: PROD_RECAP_ALLOWED_USERNAMES
           RehearsalReports__Enabled: REHEARSAL_REPORTS_ENABLED
           Telegram__MiniAppShortName: TELEGRAM_MINIAPP_SHORT_NAME
           Telegram__SkipChatMembershipCheck: TELEGRAM_SKIP_CHAT_MEMBERSHIP_CHECK
