@@ -77,6 +77,12 @@ envs:
             data:
               path: /data
               size: 4Gi
+          readOnlyRootFilesystem: true
+          emptyDirs:
+            # read-only корень контейнера: /tmp нужен воркеру (heartbeat, inbox-сокет),
+            # /run/sshd — privilege separation sshd.
+            tmp: /tmp
+            run-sshd: /run/sshd
   prod:
     zone: grm
     quota:
@@ -156,3 +162,9 @@ envs:
             data:
               path: /data
               size: 4Gi
+          readOnlyRootFilesystem: true
+          emptyDirs:
+            # read-only корень контейнера: /tmp нужен воркеру (heartbeat, inbox-сокет),
+            # /run/sshd — privilege separation sshd.
+            tmp: /tmp
+            run-sshd: /run/sshd
