@@ -122,4 +122,11 @@ OIDC-токеном. Номер проекта/окружения/приложе
 - `Delivery needs review` в комментарии PR — сервис оставил доставку SRE: смотрите
   причину в комментарии (обычно это правка кроме тега/env, черновик PR или метка
   `no-automerge`).
-- Логи платформы: `journalctl -u cu3rd-self-service.service -n 100` на nxs.
+- Логи платформы: `journalctl -u cu3rd-self-service-watch -n 100` на nxs — там решения
+  наблюдателя («master moved …; applying», «applied <sha> in Ns»); раздача статусов
+  rollout — `journalctl -u 'cu3rd-self-service-status-*' -n 50`. Ошибки самого apply —
+  `journalctl -u cu3rd-self-service.service -n 100` (ручной прогон) или в выводе
+  наблюдателя за то же время. Применённая ревизия — `cat /var/lib/cu3rd-self-service/applied-revision`.
+- Доставка применилась, а галочка `deploy/<env>` в CI не зелёная — смотрите
+  `journalctl -u 'cu3rd-self-service-status-*'`: статус ставится после того, как поды
+  действительно стали Ready, и повторяется раз в минуту.

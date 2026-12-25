@@ -1,16 +1,26 @@
 # Эксплуатация
 
-`ops/reconcile.sh` устанавливается отдельно в `/opt/cu3rd-self-service/reconcile.sh`.
-Таймер запускает его раз в минуту; процесс читает только `origin/master`.
-Повторная проверка drift — раз в час. Чарт привязан к SHA применяемого commit.
+`ops/reconcile.sh`, `ops/status.sh` и `ops/watch.sh` устанавливаются отдельно в
+`/opt/cu3rd-self-service/`. Доставку ведёт долгоживущий `cu3rd-self-service-watch.service`:
+он опрашивает `origin/master` дешёвым `git ls-remote` раз в 5 с и применяет новую ревизию
+сразу, без ожидания таймера. После каждого прогона наблюдатель перепроверяет master и,
+если ревизия успела уехать за время apply, запускает ещё один прогон без паузы — так
+очередь merge'ей схлопывается в один дополнительный круг, а не по кругу на каждый тик.
+Раз в час выполняется полный ре-примен на дрейф. Раздача rollout-статусов вынесена в
+`status.sh`: он вызывается после apply (транзиентным юнитом) и раз в минуту наблюдателем,
+поэтому ожидание подов никогда не задерживает следующую ревизию. Все apply — из
+наблюдателя и ручные — сериализуются одним lock-файлом `/var/lib/cu3rd-self-service/reconcile.lock`.
+Чарт привязан к SHA применяемого commit.
 Сам процесс не обновляет свою установленную копию: изменения ops проходят отдельно.
 
 На nxs:
 
 ```sh
-systemctl status cu3rd-self-service.timer cu3rd-self-service.service
-journalctl -u cu3rd-self-service.service -n 100 --no-pager
-systemctl start cu3rd-self-service.service
+systemctl status cu3rd-self-service-watch.service
+journalctl -u cu3rd-self-service-watch -n 100 --no-pager    # решения наблюдателя и тайминги
+journalctl -u 'cu3rd-self-service-status-*' -n 50 --no-pager # раздача rollout-статусов
+systemctl start cu3rd-self-service.service                  # разовый apply (oneshot, вручную)
+FORCE_APPLY=1 /opt/cu3rd-self-service/reconcile.sh          # полный ре-примен на дрейф
 cat /var/lib/cu3rd-self-service/applied-revision
 kubectl -n argocd get applications | grep cu3rd
 ```
@@ -71,7 +81,7 @@ Forgejo, привязанным к содержимому доставки и р
 
 ## Восстановление/откат
 
-Остановить timer, сохранить текущие state и ключ, вернуть конфигурацию отдельным revert PR.
+Остановить `cu3rd-self-service-watch.service`, сохранить текущие state и ключ, вернуть конфигурацию отдельным revert PR.
 Не подменять state старой версией без проверки реальных ресурсов. Не удалять lockfile,
 пока не установлено отсутствие работающего apply. Удаления и замены выполняются автоматически из проверенного master.
 
@@ -87,9 +97,14 @@ TF_VAR_cloudflare_zone_id='<zone-id-cu3rd.ru>'
 Токен: Zone → DNS → Edit, ограниченный cu3rd.ru. Zone → Zone → Read нужен только
 для автоматического обнаружения Zone ID, если он ещё неизвестен. Привилегированные
 ключи не записываются в Git, Variables или Secrets приложений. После изменения
-установить актуальный `ops/reconcile.sh` в `/opt/cu3rd-self-service/reconcile.sh`,
-удалить `/var/lib/cu3rd-self-service/applied-revision` и запустить service, чтобы
-не ждать часовой проверки неизменившейся ревизии.
+установить актуальные `ops/*.sh` в `/opt/cu3rd-self-service/` и юнит
+`ops/cu3rd-self-service-watch.service` в `/etc/systemd/system/`, выполнить
+`systemctl daemon-reload` и `systemctl restart cu3rd-self-service-watch.service`;
+таймер `cu3rd-self-service.timer` при установке отключается
+(`systemctl disable --now cu3rd-self-service.timer`), чтобы не было второго пути.
+Если ревизия не менялась с прошлого apply, снимите отметку
+`/var/lib/cu3rd-self-service/applied-revision` (или запустите наблюдатель с
+`FORCE_APPLY=1`), иначе ждать придётся часового ре-примена.
 
 DNS создаётся OpenTofu, маршруты — Argo CD, сертификаты — cert-manager. Выпуск
 сертификата ждёт распространения DNS и доступности HTTP-01 на внешнем порту 80.
@@ -106,14 +121,15 @@ S3 bucket/user используют `force_destroy`; Argo Applications — foreg
 PVC не имеют keep/Delete=false. Ресурсы вне self-service state и его Argo Applications
 не затрагиваются. После обновления ops установите скрипт отдельно в /opt, как обычно.
 
-`cleanup-tls.py` запускается после apply и на каждом тике таймера, даже при неизменном
+`cleanup-tls.py` запускается после apply и при часовой дрейф-ревизии (наблюдатель не
+дёргает apply на каждый тик, пока master не менялся), даже при неизменном
 master. В namespaces self-service он удаляет только cert-manager TLS Secrets, у которых
 уже нет Certificate и ссылок из Ingress. Это необходимо, потому что общий cert-manager
 не включает certificate-owner-ref. Namespace deletion самостоятельно удаляет все Secrets.
 
 Для сценария двух PR сначала убедитесь, что первая ревизия появилась в
 `/var/lib/cu3rd-self-service/applied-revision` и ресурсы действительно удалены, затем
-возвращайте YAML. Таймер обрабатывает актуальный master и не воспроизводит каждый
+возвращайте YAML. Наблюдатель обрабатывает актуальный master и не воспроизводит каждый
 промежуточный commit. Продолжают действовать блокировка state и review SRE.
 
 ## Владельцы и исключения для merge

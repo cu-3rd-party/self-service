@@ -1,0 +1,26 @@
+[Unit]
+Description=Watch cu3rd self-service master and apply new revisions
+After=network-online.target k3s.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+UMask=0077
+Environment=REPO_DIR=/opt/cu3rd-self-service/repo
+Environment=WATCH_INTERVAL=5
+Environment=DRIFT_INTERVAL=3600
+Environment=STATUS_INTERVAL=60
+ExecStart=/opt/cu3rd-self-service/watch.sh
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/cu3rd-self-service /var/lib/cu3rd-self-service
+# Bootstrap credentials are root-only. No privileged CI runner is used.
+
+[Install]
+WantedBy=multi-user.target
