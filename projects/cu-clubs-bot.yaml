@@ -75,6 +75,14 @@ envs:
             maxUnavailable: 0
           # Воркер доигрывает текущую пачку и отдаёт лидерство до SIGKILL.
           terminationGracePeriodSeconds: 40
+          lifecycle:
+            # Дренаж перед SIGTERM: пока traefik не увидел новые endpoints, под
+            # продолжает отвечать. Без паузы запросы, попавшие в это окно, висят
+            # до таймаута и отдают 502 (замер в тесте: 6 из 1087 проб при раскатке).
+            preStop:
+              command:
+              - sleep
+              - "5"
           # preStart не нужен: образ запускается через deploy/selfservice.py, который
           # сам прогоняет `cu-clubs migrate` перед api — и уже с подготовленным
           # окружением (CU_CLUBS_DATABASE_URL, MATRIX креденшелы, pooler-флаг).
