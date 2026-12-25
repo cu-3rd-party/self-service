@@ -16,8 +16,11 @@ env:
   CU_CLUBS_TEST_SELF_REGISTRATION_ENABLED: 'false'
   CU_CLUBS_GOOGLE_AUTH_MODE: oauth
   CU_CLUBS_GOOGLE_SHEET_NAME: Calendar
-  CU_CLUBS_CALENDAR_SYNC_ENABLED: 'true'
-  CU_CLUBS_CALENDAR_ALLOW_WRITES: 'true'
+  # Тест без OAuth-креденшелов Google (в sealedEnv только неиспользуемый JSON),
+  # а настройки требуют OAuth для записи в Sheets: с 'true' приложение не проходит
+  # валидацию и не стартует (init preStart падает на Settings()).
+  CU_CLUBS_CALENDAR_SYNC_ENABLED: 'false'
+  CU_CLUBS_CALENDAR_ALLOW_WRITES: 'false'
   CU_CLUBS_BACKUP_DIRECTORY: /data/backups
   CU_CLUBS_BACKUPS_ENABLED: 'true'
   SELF_SERVICE_WORKER_ENABLED: 'true'
