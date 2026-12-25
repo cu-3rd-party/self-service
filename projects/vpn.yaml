@@ -1,0 +1,84 @@
+# VPN cu3rd (cu3rd/vpn): панель подписок + агент узла, который держит туннели.
+#
+# Две программы одного образа:
+#   web  — панель: SSO через git.cu3rd.ru, подписки, учёт трафика, админка, бот;
+#   node — агент: тянет конфигурацию с панели, запускает движки (olcrtc поверх
+#          конференции ktalk, hysteria2) и отдаёт обратно счётчики трафика.
+#
+# Почему egress открыт по UDP на все порты: WebRTC (ktalk/Jitsi) ходит UDP на
+# произвольные порты (JVB 10000, TURN 443/3478, relay 49152-65535), стандартные
+# 80/443/TCP туннель не поднимают — проверено в netns с заблокированным UDP.
+# Приватные диапазоны исключены, чтобы под не доставал до кластерной сети.
+#
+# Секреты (Actions репозитория cu3rd/vpn): VPN_SECRET_KEY, VPN_ENC_KEYS,
+# VPN_OIDC_CLIENT_SECRET, VPN_NODE_TOKEN.
+name: vpn
+team: sre
+envs:
+  prod:
+    zone: grm
+    # лимиты: web 300m/256Mi + node 500m/512Mi, запас под surge
+    quota: {cpu: 1, memory: 1Gi, storage: 128Mi}
+    postgres:
+      enabled: true
+      targetEnv: VPN_DB_DSN
+      format: url
+      # панель делает обычные запросы, транзакционный пулер подходит
+      pooler: true
+    extraEgress:
+      - cidr: 0.0.0.0/0
+        except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+        # пусто — все порты и протоколы (UDP для WebRTC)
+        ports: []
+    apps:
+      web:
+        repo: cu3rd/vpn
+        image: git.cu3rd.ru/cu3rd/vpn-web
+        tag: initial
+        port: 8080
+        ingress:
+          - domain: vpn.cu3rd.ru
+            targetPort: 8080
+        # Имена — env приложения, значения — Actions-переменные cu3rd/vpn
+        # (валидатор требует ENV: ACTIONS_NAME, литералы тут не живут).
+        variables:
+          VPN_APP_URL: VPN_APP_URL
+          VPN_HTTP_ADDR: VPN_HTTP_ADDR
+          VPN_DB_TYPE: VPN_DB_TYPE
+          VPN_SUPERADMIN: VPN_SUPERADMIN
+          VPN_TRUSTED_PROXY_HEADER: VPN_TRUSTED_PROXY_HEADER
+          VPN_OIDC_CLIENT_ID: VPN_OIDC_CLIENT_ID
+          VPN_OIDC_AUTH_URL: VPN_OIDC_AUTH_URL
+          VPN_OIDC_TOKEN_URL: VPN_OIDC_TOKEN_URL
+          VPN_OIDC_USERINFO_URL: VPN_OIDC_USERINFO_URL
+        secrets:
+          VPN_SECRET_KEY: VPN_SECRET_KEY
+          VPN_ENC_KEYS: VPN_ENC_KEYS
+          VPN_OIDC_CLIENT_SECRET: VPN_OIDC_CLIENT_SECRET
+        values:
+          replicas: 1
+          probes: {path: /healthz, timeoutSeconds: 5}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {cpu: 300m, memory: 256Mi}
+      node:
+        repo: cu3rd/vpn
+        image: git.cu3rd.ru/cu3rd/vpn-node
+        tag: initial
+        # без port/ingress: агент не принимает входящих, он сам ходит на панель
+        port: null
+        variables:
+          VPN_PANEL_URL: VPN_PANEL_URL
+          VPN_NODE_STATE_DIR: VPN_NODE_STATE_DIR
+          VPN_NODE_ENGINES_DIR: VPN_NODE_ENGINES_DIR
+        secrets:
+          VPN_NODE_TOKEN: VPN_NODE_TOKEN
+        values:
+          replicas: 1
+          # перезапуск агента рвёт туннели: не поднимаем вторую копию рядом
+          strategy: Recreate
+          # конфигурация движков приходит с панели, локальное состояние — кэш
+          emptyDirs: {state: /var/lib/vpn-node}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 512Mi}

@@ -19,17 +19,26 @@ variable "chart_revision" {
   type = string
 }
 variable "extra_egress" {
-  description = "Дополнительные egress-правила isolate: {cidr, ports} — по CIDR, либо {namespace, podSelector?, ports} — по селекторам неймспейса/подов. CNI матчит политику по post-DNAT-адресу: для доступа к ClusterIP-сервису используйте форму с namespace+podSelector"
+  description = "Дополнительные egress-правила isolate: {cidr, ports} — по CIDR, либо {namespace, podSelector?, ports} — по селекторам неймспейса/подов. CNI матчит политику по post-DNAT-адресу: для доступа к ClusterIP-сервису используйте форму с namespace+podSelector. Порт — число (TCP) или строка порт/протокол (3478/udp); пустой ports — все порты и протоколы (нужно WebRTC: UDP на произвольные порты)."
   type = list(object({
     cidr        = optional(string)
+    except      = optional(list(string), [])
     namespace   = optional(string)
     podSelector = optional(map(string))
-    ports       = list(number)
+    ports       = list(string)
   }))
   default = []
   validation {
     condition     = alltrue([for e in var.extra_egress : (e.cidr != null) != (e.namespace != null)])
     error_message = "Нужно ровно одно назначение: cidr ИЛИ namespace."
+  }
+  validation {
+    condition = alltrue([
+      for e in var.extra_egress : alltrue([
+        for p in e.ports : can(regex("^[0-9]+$", p)) || can(regex("^[0-9]+/(tcp|udp|sctp)$", p))
+      ])
+    ])
+    error_message = "Порт задаётся числом (TCP) или строкой порт/протокол, например 3478/udp."
   }
 }
 
@@ -61,7 +70,6 @@ locals {
   ssh_ports     = toset(concat([for ssh in values(local.ssh_apps) : try(ssh.port, 2222)], length(local.ssh_vms) > 0 ? [22] : []))
   resource_secrets = concat(
     try(var.config.postgres.enabled, false) ? ["${var.name}-db"] : [],
-    try(var.config.redis.enabled, false) ? ["${var.name}-redis"] : [],
     try(var.config.s3.enabled, false) ? ["${var.name}-s3"] : [],
     try(var.config.coldStorage.enabled, false) ? ["${var.name}-cold"] : [],
     try(var.config.ai.enabled, false) ? ["${var.name}-ai"] : [],
@@ -349,6 +357,9 @@ resource "kubernetes_network_policy_v1" "project" {
             for_each = extra.value.cidr != null ? [extra.value.cidr] : []
             content {
               cidr = ip_block.value
+              # null при пустом списке: netpol чужих проектов не должен
+              # получить новое поле и уйти в незапланированный diff.
+              except = length(extra.value.except) > 0 ? extra.value.except : null
             }
           }
           dynamic "namespace_selector" {
@@ -369,8 +380,9 @@ resource "kubernetes_network_policy_v1" "project" {
         dynamic "ports" {
           for_each = extra.value.ports
           content {
-            port     = tostring(ports.value)
-            protocol = "TCP"
+            # "3478/udp" — порт и протокол; голое число остаётся TCP.
+            port     = split("/", ports.value)[0]
+            protocol = length(split("/", ports.value)) > 1 ? upper(split("/", ports.value)[1]) : "TCP"
           }
         }
       }
