@@ -103,6 +103,13 @@ resource "kubernetes_deployment_v1" "redis" {
             allow_privilege_escalation = false
             read_only_root_filesystem  = true
             capabilities { drop = ["ALL"] }
+            # Провайдер выставляет опущенные булевы поля как false, и PodSecurity
+            # "restricted" отвергал под с runAsNonRoot=false — задаём явно.
+            # В образе redis: UID 999, GID 1000.
+            run_as_non_root = true
+            run_as_user     = 999
+            run_as_group    = 1000
+            seccomp_profile { type = "RuntimeDefault" }
           }
           resources {
             requests = { cpu = "20m", memory = "32Mi" }

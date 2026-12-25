@@ -4,10 +4,10 @@ envs:
   test:
     zone: grm
     quota:
-      # две реплики приложения (1 CPU / 1536Mi каждая) + redis (200m / 96Mi):
-      # по памяти 3072Mi + 96Mi не влезали в 3Gi, namespace отверг бы под.
-      cpu: 3
-      memory: 4Gi
+      # две реплики (1 CPU / 1536Mi каждая) + redis (200m / 96Mi) + запас на
+      # maxSurge: во время раскатки живут три пода — 3 x 1536Mi + 96Mi ~ 4.7Gi.
+      cpu: 4
+      memory: 5Gi
       storage: 4Gi
     postgres:
       enabled: true
