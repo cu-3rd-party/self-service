@@ -269,12 +269,59 @@ namespace/pod и node. Произвольные идентификаторы з�
 | S3 `targetEnvPrefix: S3__` | `S3__ACCESS_KEY`, `S3__SECRET_KEY`, `S3__URL` (`https://storage.cu3rd.ru`), `S3__BUCKET_NAME` |
 | AI `targetEnvPrefix: AI__` | `AI__API_KEY`, `AI__BASE_URL` (`https://ai.cu3rd.ru/v1`), `AI__MODEL` при заданном `model` |
 | SMTP `targetEnvPrefix: SMTP_` | `SMTP_HOST` (`smtp.yandex.ru`), `SMTP_PORT` (`465`), `SMTP_USER` (`cu3rd.party@yandex.com`), `SMTP_PASSWORD` |
+| Redis `targetEnv: REDIS_URL` | `REDIS_URL=redis://:<пароль>@<имя>-redis.<namespace>.svc.cluster.local:6379/0` |
 
 Postgres — существующий кластер `pg-grm` и transaction pooler, независимо от зоны пода.
 S3 — RustFS на https://storage.cu3rd.ru (grm), path-style, region `us-east-1`. Квота S3 задаётся в байтах. Доступы общие
 для приложений одного окружения; переменные ресурсов нельзя перекрыть mappings.
 Системные пароли лежат в Kubernetes Secrets и зашифрованном OpenTofu state, не в Git
 и не в Forgejo Secrets. Из интерфейса Forgejo их посмотреть нельзя.
+
+## Redis (pub/sub и кэш)
+
+`redis.enabled: true` поднимает в namespace окружения один под Redis 7
+(`<имя>-redis`, Service на 6379) без персистентности: `--save ''`, AOF off,
+`maxmemory 64mb`, `allkeys-lru`. Приложению секрет `<имя>-redis` приходит через
+`envFrom` в контейнеры (и в `preStart`-хук), имя переменной задаётся `targetEnv`
+(по умолчанию `REDIS_URL`):
+
+```yaml
+envs:
+  prod:
+    redis:
+      enabled: true
+      targetEnv: REDIS_URL
+```
+
+Реплика ровно одна и пересоздаётся через `Recreate`: два Redis без репликации —
+это split brain, часть подписчиков теряла бы сообщения. Данные между рестартами
+не сохраняются, поэтому в Redis держат только то, что приложение умеет
+пересчитать или перечитать из Postgres (сигналы pub/sub, кэш). Пароль лежит в
+секрете `<имя>-redis-auth`, в pod spec не попадает. Под занимает 20m/32Mi
+(лимит 200m/96Mi) — учитывайте это в `quota`.
+
+## Хуки жизненного цикла
+
+Чарт умеет запускать команду до старта приложения и давать время на остановку:
+
+```yaml
+apps:
+  api:
+    values:
+      lifecycle:
+        preStart: {command: [sh, -c, "alembic upgrade head"]}
+        preStop: {command: [sh, -c, "sleep 5"]}
+      terminationGracePeriodSeconds: 45
+```
+
+`preStart` — init-контейнер `pre-start` с тем же образом, `env`, секретами и
+ресурсами, что у приложения; его падение не даёт поду подняться (упавшая
+миграция не пустит приложение на несогласованную схему). Хук выполняется на
+каждом поде, поэтому он обязан быть идемпотентным и сериализоваться сам
+(advisory lock в миграциях). `preStop` выполняется в контейнере приложения перед
+SIGTERM: время дожать in-flight запросы и отдать лидерство. По умолчанию
+`terminationGracePeriodSeconds` — кластерные 30 с; для миграций и graceful
+shutdown ставьте больше.
 
 ## Холодное хранилище (Telegram)
 

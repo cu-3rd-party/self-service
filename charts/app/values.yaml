@@ -12,10 +12,26 @@ sealedPullSecret: ""
 # Аннотации главного Service (например h2c для нативного gRPC за Traefik).
 serviceAnnotations: {}
 
+# Хуки жизненного цикла контейнера app.
+# preStart — init-контейнер с тем же образом и окружением, выполняется до старта
+# приложения (миграции БД, прогрев):
+#   lifecycle: {preStart: {command: [sh, -c, "alembic upgrade head"]}}
+# preStop — exec в контейнере app перед SIGTERM (дренаж соединений):
+#   lifecycle: {preStop: {command: [sh, -c, "sleep 5"]}}
+lifecycle:
+  preStart: {}
+  preStop: {}
+# Пауза между SIGTERM и SIGKILL, с. Пусто — дефолт кластера (30). Приложению
+# нужно время закончить in-flight запросы и отдать лидерство воркера.
+terminationGracePeriodSeconds: null
+
 replicas: 1
 # RollingUpdate или Recreate (Recreate — если две копии одновременно
 # работать не могут, например Telegram-бот в режиме polling).
 strategy: RollingUpdate
+# Параметры RollingUpdate (например {maxSurge: 0, maxUnavailable: 1} — чтобы
+# при двух репликах всегда оставался живой под).
+rollingUpdate: {}
 
 # Порт приложения. null — без Service и Ingress (воркеры, боты).
 port: 8080

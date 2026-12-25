@@ -7,6 +7,9 @@ spec:
   replicas: {{ .Values.replicas }}
   strategy:
     type: {{ .Values.strategy }}
+    {{- with .Values.rollingUpdate }}
+    rollingUpdate: {{- toYaml . | nindent 6 }}
+    {{- end }}
   selector:
     matchLabels: {{- include "app.selector" . | nindent 6 }}
   template:
@@ -19,6 +22,9 @@ spec:
         # перезапуск подов при смене секретов/переменных
         checksum/env: {{ toJson (concat (list .Values.env .Values.sealedEnv) (ternary (list .Values.configFiles) list (not (empty .Values.configFiles))) (ternary (list .Values.sealedFiles.keys) list (not (empty .Values.sealedFiles.keys)))) | sha256sum }}
     spec:
+      {{- with .Values.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
+      {{- end }}
       automountServiceAccountToken: false
       {{- if .Values.hostNetwork }}
       # сетевой стек ноды: сырой TCP/UDP на хост-портах (game-серверы и т.п.).
@@ -45,6 +51,41 @@ spec:
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.lifecycle.preStart.command }}
+      # preStart: init-контейнер с образом и окружением приложения (миграции БД,
+      # прогрев). Падение хука не пускает app — лучше не подняться, чем стартовать
+      # на несогласованной схеме.
+      initContainers:
+        - name: pre-start
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            {{- if $.Values.readOnlyRootFilesystem }}
+            readOnlyRootFilesystem: true
+            {{- end }}
+          {{- with $.Values.env }}
+          env:
+            {{- range $k, $v := . }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          {{- end }}
+          {{- if or $.Values.sealedEnv $.Values.secretRefs }}
+          envFrom:
+            {{- if $.Values.sealedEnv }}
+            - secretRef:
+                name: {{ $.Release.Name }}-env
+            {{- end }}
+            {{- range $.Values.secretRefs }}
+            - secretRef:
+                name: {{ . }}
+            {{- end }}
+          {{- end }}
+          command: {{- toYaml . | nindent 12 }}
+          resources: {{- toYaml $.Values.resources | nindent 12 }}
       {{- end }}
       containers:
         - name: app
@@ -111,6 +152,13 @@ spec:
           {{- end }}
           {{- end }}
           resources: {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.lifecycle.preStop.command }}
+          # preStop: успеть отдать соединения до SIGTERM (дренаж ingress, сброс буферов).
+          lifecycle:
+            preStop:
+              exec:
+                command: {{- toYaml . | nindent 18 }}
+          {{- end }}
           {{- if or .Values.emptyDirs .Values.persistence .Values.configFiles .Values.ssh.enabled .Values.sealedFiles.keys .Values.hostPaths }}
           volumeMounts:
             {{- range $name, $path := .Values.emptyDirs }}

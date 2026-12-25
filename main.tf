@@ -22,6 +22,13 @@ module "postgres" {
   namespace = module.project[each.key].namespace
   config    = each.value.postgres
 }
+module "redis" {
+  source    = "./modules/redis"
+  for_each  = { for k, e in local.environments : k => e if try(e.redis.enabled, false) }
+  name      = each.key
+  namespace = module.project[each.key].namespace
+  config    = each.value.redis
+}
 module "s3" {
   source    = "./modules/s3"
   for_each  = { for k, e in local.environments : k => e if try(e.s3.enabled, false) }
