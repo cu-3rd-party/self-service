@@ -70,6 +70,9 @@ locals {
   ssh_ports     = toset(concat([for ssh in values(local.ssh_apps) : try(ssh.port, 2222)], length(local.ssh_vms) > 0 ? [22] : []))
   resource_secrets = concat(
     try(var.config.postgres.enabled, false) ? ["${var.name}-db"] : [],
+    # Без этой строки redis-секрет не попадал в envFrom: приложение не видело адрес
+    # брокера (регресс #910, строка потерялась при конфликте).
+    try(var.config.redis.enabled, false) ? ["${var.name}-redis"] : [],
     try(var.config.s3.enabled, false) ? ["${var.name}-s3"] : [],
     try(var.config.coldStorage.enabled, false) ? ["${var.name}-cold"] : [],
     try(var.config.ai.enabled, false) ? ["${var.name}-ai"] : [],
