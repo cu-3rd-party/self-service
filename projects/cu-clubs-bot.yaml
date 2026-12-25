@@ -73,13 +73,12 @@ envs:
             maxUnavailable: 0
           # Воркер доигрывает текущую пачку и отдаёт лидерство до SIGKILL.
           terminationGracePeriodSeconds: 40
-          lifecycle:
-            # Миграции до старта приложения: параллельные поды сериализуются
-            # advisory lock'ом в alembic.
-            preStart:
-              command:
-              - cu-clubs
-              - migrate
+          # preStart не нужен: образ запускается через deploy/selfservice.py, который
+          # сам прогоняет `cu-clubs migrate` перед api — и уже с подготовленным
+          # окружением (CU_CLUBS_DATABASE_URL, MATRIX креденшелы, pooler-флаг).
+          # Отдельный init-контейнер запускал `cu-clubs migrate` без этого слоя:
+          # настройки падали (нет ни DSN, ни OAuth-файла). Параллельные миграции
+          # двух реплик сериализует advisory lock в migrations/env.py.
           resources:
             requests:
               cpu: 20m
