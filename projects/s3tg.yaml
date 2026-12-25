@@ -3,9 +3,9 @@ team: sre
 envs:
   prod:
     zone: grm
-    # потолок квоты — с запасом на два пода (2x500m/768Mi), иначе RollingUpdate
+    # потолок квоты — с запасом на два пода (2x500m/2Gi), иначе RollingUpdate
     # не влезает (FailedCreate exceeded quota) и каждая доставка требует scale 0/1
-    quota: {cpu: 2, memory: 2Gi, storage: 128Mi}
+    quota: {cpu: 2, memory: 4Gi, storage: 128Mi}
     # метаданные холодного хранилища; прямой коннект к pg-grm без pooler'а
     postgres:
       enabled: true
@@ -27,6 +27,10 @@ envs:
           S3TG_CRYPTO_KEY: S3TG_CRYPTO_KEY
           S3TG_COLD_KEY_MASTER: S3TG_COLD_KEY_MASTER
           S3TG_TELEGRAM_BOT_TOKEN: S3TG_TELEGRAM_BOT_TOKEN
+          # мультибот: список токенов через запятую, первый — исторический бот
+          # (locator'ы без поля bot читаются им); каждая пара (бот, чат) — своя
+          # квота Bot API
+          S3TG_TELEGRAM_BOT_TOKENS: S3TG_TELEGRAM_BOT_TOKENS
           S3TG_TELEGRAM_CHAT_ID: S3TG_TELEGRAM_CHAT_ID
         variables:
           S3TG_BLOB_BACKEND: S3TG_BLOB_BACKEND
@@ -38,7 +42,8 @@ envs:
           replicas: 1
           probes: {path: /healthz}
           resources:
-            # 16 МиБ чанк держится в памяти дважды (открытый + зашифрованный),
-            # 4 параллельные загрузки + буферы — 512Mi давал OOMKilled
-            requests: {cpu: 20m, memory: 96Mi}
-            limits: {cpu: 500m, memory: 768Mi}
+            # 16 МиБ чанк держится в памяти несколько раз (открытый, зашифрованный,
+            # multipart-копия) — ~96Mi на параллельную загрузку; мультибот поднимает
+            # параллельность до числа пар (бот, чат): 24, отсюда лимит 2Gi
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 2Gi}
