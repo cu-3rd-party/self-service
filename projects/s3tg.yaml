@@ -29,7 +29,7 @@ envs:
         variables:
           S3TG_BLOB_BACKEND: S3TG_BLOB_BACKEND
           RUST_LOG: RUST_LOG
-          # мультичат: чанки раскладываются по 4 чатам round-robin (упирается
+          # мультичат: чанки раскладываются по 8 чатам round-robin (упирается
           # в лимит сообщений каждого чата, а не в один общий)
           S3TG_TELEGRAM_CHAT_IDS: S3TG_TELEGRAM_CHAT_IDS
         values:
