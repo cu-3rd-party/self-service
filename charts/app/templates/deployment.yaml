@@ -7,8 +7,16 @@ spec:
   replicas: {{ .Values.replicas }}
   strategy:
     type: {{ .Values.strategy }}
+    {{- if ne .Values.strategy "RollingUpdate" }}
+    # Не-RollingUpdate стратегия (Recreate) запрещает rollingUpdate. В живом
+    # объекте поле уже проставлено дефолтом API-сервера от прежнего
+    # RollingUpdate, поэтому явный null нужен, чтобы server-side apply его снял
+    # (иначе ArgoCD падает в ComparisonError: may not be specified when type is Recreate).
+    rollingUpdate: null
+    {{- else }}
     {{- with .Values.rollingUpdate }}
     rollingUpdate: {{- toYaml . | nindent 6 }}
+    {{- end }}
     {{- end }}
   selector:
     matchLabels: {{- include "app.selector" . | nindent 6 }}
