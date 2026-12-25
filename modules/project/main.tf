@@ -88,8 +88,10 @@ resource "kubernetes_namespace_v1" "project" {
 
       "cu3rd.ru/project" = var.config.project
       "cu3rd.ru/env"     = var.config.env
-      # hostPath-статика требует privileged; считаем по наличию hostPaths в values
-      "pod-security.kubernetes.io/enforce"         = length([for name, app in local.apps : 1 if length(try(app.values.hostPaths, {})) > 0]) > 0 ? "privileged" : "restricted"
+      # hostPath-статика требует privileged; hostNetwork (сырые порты ноды:
+      # game-серверы, UDP-транспорты вроде hysteria) restricted тоже запрещает —
+      # считаем по наличию hostPaths или hostNetwork в values любого app проекта
+      "pod-security.kubernetes.io/enforce"         = length([for name, app in local.apps : 1 if length(try(app.values.hostPaths, {})) > 0 || coalesce(try(app.values.hostNetwork, false), false)]) > 0 ? "privileged" : "restricted"
       "pod-security.kubernetes.io/enforce-version" = "latest"
 
     }

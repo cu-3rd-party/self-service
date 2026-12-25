@@ -17,10 +17,16 @@ team: sre
 envs:
   prod:
     zone: grm
-    # Квота 1 CPU: web 300m + node 500m = 800m. Surge-под RollingUpdate просит
-    # ещё 300m, то есть 1100m > 1000m, — новый под навсегда остаётся Pending и
-    # rollout зависает. Поэтому web обновляется через Recreate (см. values web).
-    quota: {cpu: 1, memory: 1Gi, storage: 128Mi}
+    # Квота = сумма лимитов приложений + запас на под cert-manager HTTP-01.
+    #   web 300m/256Mi + node 2000m/1Gi = 2300m/1280Mi; solver просит 100m/64Mi,
+    #   значит 3000m/2Gi покрывают и то, и другое. Оба приложения обновляются
+    #   через Recreate (см. values), поэтому surge-под квоту не занимает.
+    #   node получил 2 CPU, потому что hysteria2 — первый транспорт, который
+    #   упирается в процессор, а не в канал: QUIC с собственным congestion
+    #   control и AEAD жрёт ~0.5-0.7 ядра на 100 Мбит/с, а при 500m узел
+    #   упирался в троттлинг (~15 Мбит/с) задолго до сети — аплинк grm проверен,
+    #   91 МБ/с.
+    quota: {cpu: 3, memory: 2Gi, storage: 128Mi}
     postgres:
       enabled: true
       targetEnv: VPN_DB_DSN
@@ -85,8 +91,20 @@ envs:
           replicas: 1
           # перезапуск агента рвёт туннели: не поднимаем вторую копию рядом
           strategy: Recreate
+          # hostNetwork: hysteria слушает UDP, а публичного порта без него не
+          # получить — LoadBalancer в кластере без metallb висит в Pending, а
+          # NodePort потребовал бы Service/протокола UDP и netpol в чарте. В
+          # сетевом стеке ноды движок биндится UDP-портом прямо на
+          # 109.120.137.209 (порт > 1024: контейнер работает под UID 10001),
+          # клиенты ходят на IP узла. Namespace из-за этого privileged — см.
+          # modules/project/main.tf (тот же приём, что у mc-network).
+          hostNetwork: true
           # конфигурация движков приходит с панели, локальное состояние — кэш
           emptyDirs: {state: /var/lib/vpn-node}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
-            limits: {cpu: 500m, memory: 512Mi}
+            # CPU: hysteria держит QUIC-окна и шифрование на каждый поток,
+            # 0.5-0.7 ядра на 100 Мбит/с; 500m давали потолок ~15 Мбит/с ещё
+            # до сети. Память: окна QUIC (8 МиБ на поток, 20 МиБ на
+            # соединение) поверх самого агента.
+            limits: {cpu: 2, memory: 1Gi}
