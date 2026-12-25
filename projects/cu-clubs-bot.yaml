@@ -14,9 +14,11 @@ envs:
       targetEnv: DATABASE_URL
       format: url
     redis:
-      # Будильник воркера через pub/sub: вебхук не ждёт поллер.
+      # Будильник воркера через pub/sub: вебхук не ждёт поллер. Имя переменной
+      # обязано совпадать с настройкой приложения (env_prefix CU_CLUBS_): ключ
+      # секрета = targetEnv, поэтому REDIS_URL приложение просто не видело.
       enabled: true
-      targetEnv: REDIS_URL
+      targetEnv: CU_CLUBS_REDIS_URL
     apps:
       api:
         repo: culture/cu-clubs-bot
