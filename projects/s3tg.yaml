@@ -3,7 +3,9 @@ team: sre
 envs:
   prod:
     zone: grm
-    quota: {cpu: 1, memory: 1Gi, storage: 128Mi}
+    # потолок квоты — с запасом на два пода (2x500m/768Mi), иначе RollingUpdate
+    # не влезает (FailedCreate exceeded quota) и каждая доставка требует scale 0/1
+    quota: {cpu: 2, memory: 2Gi, storage: 128Mi}
     # метаданные холодного хранилища; прямой коннект к pg-grm без pooler'а
     postgres:
       enabled: true
