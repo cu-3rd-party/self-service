@@ -17,7 +17,9 @@ team: sre
 envs:
   prod:
     zone: grm
-    # лимиты: web 300m/256Mi + node 500m/512Mi, запас под surge
+    # Квота 1 CPU: web 300m + node 500m = 800m. Surge-под RollingUpdate просит
+    # ещё 300m, то есть 1100m > 1000m, — новый под навсегда остаётся Pending и
+    # rollout зависает. Поэтому web обновляется через Recreate (см. values web).
     quota: {cpu: 1, memory: 1Gi, storage: 128Mi}
     postgres:
       enabled: true
@@ -57,6 +59,12 @@ envs:
           VPN_OIDC_CLIENT_SECRET: VPN_OIDC_CLIENT_SECRET
         values:
           replicas: 1
+          # RollingUpdate поднял бы второй под на 300m поверх занятых 800m, а
+          # квота — 1 CPU: surge не влезает (1100m > 1000m), старый rollout
+          # зависал в Pending, и деплой web не доезжал до node-шага (источник
+          # рассинхрона тегов vpn-prod-web/vpn-prod-node). Recreate гасит старый
+          # под перед новым: реплика одна, HA у панели нет, простой — секунды.
+          strategy: Recreate
           probes: {path: /healthz, timeoutSeconds: 5}
           resources:
             requests: {cpu: 10m, memory: 48Mi}
