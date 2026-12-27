@@ -197,3 +197,33 @@ envs:
             # /run/sshd — privilege separation sshd.
             tmp: /tmp
             run-sshd: /run/sshd
+  staging:
+    zone: grm
+    quota:
+      cpu: 0.5
+      memory: 512Mi
+      storage: 1Gi
+    apps:
+      bot:
+        repo: culture/cu-clubs-bot
+        image: git.cu3rd.ru/culture/cu-clubs-bot
+        tag: initial
+        port: null
+        secrets:
+          CU_CLUBS_STAGE_DATABASE_URL: CU_CLUBS_STAGE_DATABASE_URL
+          CU_CLUBS_STAGE_BOT_TOKEN: CU_CLUBS_STAGE_BOT_TOKEN
+        variables:
+          SELF_SERVICE_STAGE_READ_ONLY: CU_CLUBS_STAGE_READ_ONLY
+        values:
+          replicas: 1
+          strategy: Recreate
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          readOnlyRootFilesystem: true
+          emptyDirs:
+            tmp: /tmp
