@@ -442,6 +442,11 @@ resource "kubernetes_manifest" "argo_project" {
           group = "traefik.io", kind = "TLSOption"
         },
         {
+          # Сертификат для TLS вне ingress (UDP-транспорт Traefik не терминирует):
+          # его объявляет приложение ключом values.certificates.
+          group = "cert-manager.io", kind = "Certificate"
+        },
+        {
           group = "kubevirt.io", kind = "VirtualMachine"
         }
       ]
