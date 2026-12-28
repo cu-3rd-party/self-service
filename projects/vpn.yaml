@@ -33,6 +33,11 @@ envs:
       format: url
       # панель делает обычные запросы, транзакционный пулер подходит
       pooler: true
+      # PgBouncer в transaction-режиме не держит prepared statements между
+      # транзакциями, и pgx получает 08P01 «bind message supplies N parameters»
+      # — панель отдаёт 500 на /api/node/config, агент не видит конфигурацию.
+      # simple_protocol снимает серверные prepared statements целиком.
+      simpleProtocol: true
     extraEgress:
       - cidr: 0.0.0.0/0
         except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
