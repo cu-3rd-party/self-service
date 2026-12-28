@@ -97,6 +97,23 @@ persistence: {}
 # Суффикс имён PVC; self-service ставит "-<зона>" после смены зоны окружения.
 persistenceSuffix: ""
 
+# Дополнительные тома пода: {имя: <источник тома>}, источник — как в pod spec
+# ({secret: {secretName: x}}, {configMap: {name: x}}, ...). Нужны, когда под
+# читает объект, который создаёт не этот чарт: секрет сертификата cert-manager,
+# секрет другого приложения.
+#   extraVolumes:
+#     hy-tls: {secret: {secretName: hy-cu3rd-tls}}
+extraVolumes: {}
+# Куда их монтировать: {имя: {path: /etc/hy-tls, readOnly: true, subPath: ...}}
+extraVolumeMounts: {}
+
+# Сертификаты cert-manager вне ingress: {имя: {dnsNames: [...], secretName: ...,
+# clusterIssuer: letsencrypt}}. Нужны для TLS на транспорте, который Traefik не
+# терминирует (hysteria UDP): ingress-аннотация такой сертификат не выпустит.
+# Задавай в одном приложении проекта, а монтируй через extraVolumes у всех, кому
+# нужен секрет.
+certificates: {}
+
 # Файлы из values (ConfigMap <release>-files, монтируются по одному через subPath):
 # {имя: {path: /app/config.yaml, content: |...}}
 configFiles: {}

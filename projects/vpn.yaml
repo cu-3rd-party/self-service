@@ -112,6 +112,21 @@ envs:
           hostNetwork: true
           # конфигурация движков приходит с панели, локальное состояние — кэш
           emptyDirs: {state: /var/lib/vpn-node}
+          # Сертификат hysteria: hy.cu3rd.ru выпускает cert-manager (DNS-01
+          # через Cloudflare), секрет общий для всех узлов. Он не терминируется
+          # Traefik — движок слушает UDP на IP узла, поэтому сертификат задан
+          # отдельным Certificate, а не ingress-аннотацией.
+          certificates:
+            hy-cu3rd: {secretName: hy-cu3rd-tls, dnsNames: [hy.cu3rd.ru]}
+          extraVolumes:
+            # Пара читается движком из путей конфигурации endpoint'а
+            # (/etc/hy-tls/tls.crt и tls.key): клиенты проверяют сертификат
+            # обычной валидацией, insecure в подписке больше нет.
+            hy-tls: {secret: {secretName: hy-cu3rd-tls}}
+          extraVolumeMounts:
+            # каталогом, без subPath: ротация обновляет файл в поде без
+            # перезапуска, агент замечает новый mtime и перезапускает движок
+            hy-tls: {path: /etc/hy-tls, readOnly: true}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             # CPU: hysteria держит QUIC-окна и шифрование на каждый поток,
@@ -144,6 +159,11 @@ envs:
           hostNetwork: true
           nodeSelector: {"kubernetes.io/hostname": nxs}
           emptyDirs: {state: /var/lib/vpn-node}
+          extraVolumes:
+            # та же пара, что у node: сертификат выпускается один раз на проект
+            hy-tls: {secret: {secretName: hy-cu3rd-tls}}
+          extraVolumeMounts:
+            hy-tls: {path: /etc/hy-tls, readOnly: true}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {cpu: 2, memory: 1Gi}
@@ -164,6 +184,11 @@ envs:
           hostNetwork: true
           nodeSelector: {"kubernetes.io/hostname": xgrm}
           emptyDirs: {state: /var/lib/vpn-node}
+          extraVolumes:
+            # та же пара, что у node: сертификат выпускается один раз на проект
+            hy-tls: {secret: {secretName: hy-cu3rd-tls}}
+          extraVolumeMounts:
+            hy-tls: {path: /etc/hy-tls, readOnly: true}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {cpu: 2, memory: 1Gi}

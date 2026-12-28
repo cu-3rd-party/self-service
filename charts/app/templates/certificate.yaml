@@ -1,0 +1,16 @@
+{{- range $name, $c := .Values.certificates }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $name }}
+  labels: {{- include "app.labels" $ | nindent 4 }}
+spec:
+  # Секрет создаёт cert-manager и обновляет сам при ротации; поды читают его
+  # через extraVolumes, поэтому сертификат не привязан к жизненному циклу пода.
+  secretName: {{ $c.secretName | default (printf "%s-%s-tls" $.Release.Name $name) }}
+  dnsNames: {{- toYaml $c.dnsNames | nindent 4 }}
+  issuerRef:
+    name: {{ $c.clusterIssuer | default "letsencrypt" }}
+    kind: ClusterIssuer
+{{- end }}

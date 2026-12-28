@@ -113,6 +113,49 @@ DNS создаётся OpenTofu, маршруты — Argo CD, сертифик�
 Наличие записи в Cloudflare проверяется обычным plan/create; существующие записи
 импортируются вручную после проверки владельца, без allow-overwrite.
 
+## TLS вне ingress (hysteria)
+
+hysteria слушает UDP на публичном IP узла, Traefik его не терминирует, поэтому
+ingress-аннотация `cert-manager.io/cluster-issuer` такой сертификат не выпустит.
+Вместо неё приложение объявляет ресурс `Certificate` ключом `values.certificates`
+(шаблон `charts/app/templates/certificate.yaml`), а поды получают секрет через
+`values.extraVolumes`/`extraVolumeMounts`.
+
+Как это устроено в проекте `vpn`:
+
+- `certificates.hy-cu3rd` в приложении `node` выпускает `hy.cu3rd.ru` через
+  ClusterIssuer `letsencrypt` (DNS-01, зона cu3rd.ru в Cloudflare) в секрет
+  `hy-cu3rd-tls`. `hy.cu3rd.ru` указывает на Traefik кластера — для DNS-01 это
+  не важно, а клиенты ходят на IP узла, присылая SNI `hy.cu3rd.ru`, и видят
+  ровно этот сертификат.
+- Секрет монтируется каталогом (без subPath) в `/etc/hy-tls` каждого узла-агента
+  (`node`, `node-nxs`, `node-xgrm`). Пути `/etc/hy-tls/tls.crt` и
+  `/etc/hy-tls/tls.key` прописаны в конфигурации endpoint'а
+  (`tls_cert_file`/`tls_key_file`), оттуда их берёт движок.
+- Сертификат объявлен ровно в одном приложении проекта: три `Certificate` на
+  один `secretName` перезаписывали бы друг друга. Остальные узлы только
+  монтируют готовый секрет.
+
+Ротация. cert-manager переписывает секрет сам (за 30 дней до истечения),
+kubelet обновляет файлы в поде без перезапуска. Движок читает пару только на
+старте, поэтому узел-агент включает mtime файла в хеш конфигурации endpoint'а:
+новый файл — это новый конфиг, движок перезапускается штатно (SIGTERM, простой
+секунды, клиенты переподключаются) в пределах одного опроса панели (15 с).
+Ничего делать руками не нужно.
+
+Диагностика:
+
+```sh
+kubectl -n cu3rd-vpn-prod get certificate,order,challenge
+kubectl -n cu3rd-vpn-prod get secret hy-cu3rd-tls -o jsonpath='{.data.tls\.crt}' \
+  | base64 -d | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+kubectl -n cu3rd-vpn-prod logs deploy/vpn-prod-node --tail=50   # «движок запущен», ошибки сертификата
+```
+
+Если endpoint в панели в состоянии `error` с путём `/etc/hy-tls/tls.crt`, значит
+секрет не смонтирован или пара не читается: проверь `extraVolumes` в
+`projects/vpn.yaml` и что `Certificate` готов (`READY=True`).
+
 ## Декларативное удаление
 
 `check-plan.py` печатает количества create/update/delete/replacement, но не запрещает

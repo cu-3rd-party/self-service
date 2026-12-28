@@ -175,7 +175,7 @@ spec:
               exec:
                 command: {{- toYaml . | nindent 18 }}
           {{- end }}
-          {{- if or .Values.emptyDirs .Values.persistence .Values.configFiles .Values.ssh.enabled .Values.sealedFiles.keys .Values.hostPaths }}
+          {{- if or .Values.emptyDirs .Values.persistence .Values.configFiles .Values.ssh.enabled .Values.sealedFiles.keys .Values.hostPaths .Values.extraVolumeMounts }}
           volumeMounts:
             {{- range $name, $path := .Values.emptyDirs }}
             - name: {{ $name }}
@@ -207,8 +207,18 @@ spec:
               mountPath: /run/self-service/ssh
               readOnly: true
             {{- end }}
+            {{- range $name, $v := .Values.extraVolumeMounts }}
+            - name: {{ $name }}
+              mountPath: {{ $v.path }}
+              {{- with $v.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+              {{- if hasKey $v "readOnly" }}
+              readOnly: {{ $v.readOnly }}
+              {{- end }}
+            {{- end }}
           {{- end }}
-      {{- if or .Values.emptyDirs .Values.persistence .Values.configFiles .Values.ssh.enabled .Values.sealedFiles.keys .Values.hostPaths }}
+      {{- if or .Values.emptyDirs .Values.persistence .Values.configFiles .Values.ssh.enabled .Values.sealedFiles.keys .Values.hostPaths .Values.extraVolumes }}
       volumes:
         {{- range $name, $_ := .Values.emptyDirs }}
         - name: {{ $name }}
@@ -237,5 +247,9 @@ spec:
         - name: ssh
           configMap:
             name: {{ .Release.Name }}-ssh
+        {{- end }}
+        {{- range $name, $v := .Values.extraVolumes }}
+        - name: {{ $name }}
+{{ toYaml $v | indent 10 }}
         {{- end }}
       {{- end }}
