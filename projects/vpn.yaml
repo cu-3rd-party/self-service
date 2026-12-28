@@ -11,7 +11,8 @@
 # Приватные диапазоны исключены, чтобы под не доставал до кластерной сети.
 #
 # Секреты (Actions репозитория cu3rd/vpn): VPN_SECRET_KEY, VPN_ENC_KEYS,
-# VPN_OIDC_CLIENT_SECRET, VPN_NODE_TOKEN_NXS, VPN_NODE_TOKEN_XGRM.
+# VPN_OIDC_CLIENT_SECRET, VPN_FORGEJO_TOKEN, VPN_NODE_TOKEN_NXS,
+# VPN_NODE_TOKEN_XGRM.
 #
 # Агенты живут только на узлах с рабочим UDP: nxs и xgrm. grm — control-plane
 # (pg-primary, Forgejo, реестр): с него UDP до клиентов и до ktalk не ходит,
@@ -75,6 +76,9 @@ envs:
           VPN_SECRET_KEY: VPN_SECRET_KEY
           VPN_ENC_KEYS: VPN_ENC_KEYS
           VPN_OIDC_CLIENT_SECRET: VPN_OIDC_CLIENT_SECRET
+          # Токен Forgejo (read:organization): панель читает им команды и
+          # членство для режима restricted.
+          VPN_FORGEJO_TOKEN: VPN_FORGEJO_TOKEN
         values:
           replicas: 1
           # RollingUpdate поднял бы второй под на 300m поверх занятых 800m, а
