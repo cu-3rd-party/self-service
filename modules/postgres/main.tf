@@ -9,17 +9,23 @@ variable "name" { type = string }
 variable "namespace" { type = string }
 variable "config" {
   type = object({
-    enabled   = bool
-    targetEnv = optional(string, "DATABASE_URL")
-    format    = optional(string, "url")
-    pooler    = optional(bool, true)
+    enabled        = bool
+    targetEnv      = optional(string, "DATABASE_URL")
+    format         = optional(string, "url")
+    pooler         = optional(bool, true)
+    simpleProtocol = optional(bool, false)
   })
 }
 locals {
   database = replace(var.name, "-", "_")
   # Direct connection is for clients that need session features (e.g. Prisma migrations).
-  host   = var.config.pooler ? "pg-grm-pooler-rw.postgres.svc.cluster.local" : "pg-grm-rw.postgres.svc.cluster.local"
-  url    = "postgresql://${local.database}:${random_password.db.result}@${local.host}:5432/${local.database}"
+  host = var.config.pooler ? "pg-grm-pooler-rw.postgres.svc.cluster.local" : "pg-grm-rw.postgres.svc.cluster.local"
+  # PgBouncer в transaction-режиме не умеет prepared statements: клиент получает
+  # 08P01 «bind message supplies N parameters». pgx понимает этот параметр и
+  # переключается на простой протокол; на DSN других проектов он не влияет,
+  # пока проект не попросил явно.
+  query  = var.config.simpleProtocol ? "?default_query_exec_mode=simple_protocol" : ""
+  url    = "postgresql://${local.database}:${random_password.db.result}@${local.host}:5432/${local.database}${local.query}"
   npgsql = "Host=${local.host};Port=5432;Database=${local.database};Username=${local.database};Password=${random_password.db.result};No Reset On Close=true"
 }
 resource "random_password" "db" {

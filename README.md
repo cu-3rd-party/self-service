@@ -266,6 +266,7 @@ namespace/pod и node. Произвольные идентификаторы з�
 |---|---|
 | Postgres `targetEnv: DB_CONNSTRING`, `format: url` | `DB_CONNSTRING=postgresql://…` |
 | Postgres `format: npgsql` | `Host=…;Port=5432;Database=…;Username=…;Password=…;No Reset On Close=true` |
+| Postgres `simpleProtocol: true` | к url-DSN добавляется `?default_query_exec_mode=simple_protocol` |
 | S3 `targetEnvPrefix: S3__` | `S3__ACCESS_KEY`, `S3__SECRET_KEY`, `S3__URL` (`https://storage.cu3rd.ru`), `S3__BUCKET_NAME` |
 | AI `targetEnvPrefix: AI__` | `AI__API_KEY`, `AI__BASE_URL` (`https://ai.cu3rd.ru/v1`), `AI__MODEL` при заданном `model` |
 | SMTP `targetEnvPrefix: SMTP_` | `SMTP_HOST` (`smtp.yandex.ru`), `SMTP_PORT` (`465`), `SMTP_USER` (`cu3rd.party@yandex.com`), `SMTP_PASSWORD` |
