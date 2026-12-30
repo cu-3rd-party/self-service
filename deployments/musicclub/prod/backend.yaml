@@ -4,7 +4,7 @@ env:
   ASPNETCORE_ENVIRONMENT: Production
   ASPNETCORE_URLS: http://+:8080
   Logging__LogLevel__Default: Information
-  Recap__AllowedUserNames: igamamaev,L1nhez,Sonievech,aaaaaaaaaaaaaooaaaaa,ars1101a,cring_ok,gumanitariinenuzhny,mekkimous,ogurchik_248
+  Recap__AllowedUserNames: ""
   RehearsalReports__Enabled: "true"
   Telegram__MiniAppShortName: club
   Telegram__SkipChatMembershipCheck: "true"
