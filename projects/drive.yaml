@@ -12,8 +12,11 @@ envs:
       enabled: true
       targetEnv: DRIVE_DB_DSN
       format: url
-      # приложению нужны только обычные запросы — transaction pooler подходит
-      pooler: true
+      # lib/pq шлёт параметризованные запросы безымянными prepared statements, а
+      # pgbouncer 1.26 с max_prepared_statements их переписывает: под нагрузкой
+      # (~0.5% запросов) прилетает "unnamed prepared statement does not exist" и
+      # пользователя выбрасывает из сессии. Под один под хватает прямого подключения.
+      pooler: false
     coldStorage:
       enabled: true
       targetEnvPrefix: COLD_
