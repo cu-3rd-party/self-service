@@ -28,6 +28,8 @@ envs:
         ingress:
         - domain: clubs-api.cu3rd.ru
           targetPort: 8000
+        - domain: cuclubs.cu3rd.ru
+          targetPort: 8000
         ssh:
           login: cu-clubs-test
           user: app
