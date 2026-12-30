@@ -6,8 +6,8 @@ team: sre
 envs:
   prod:
     zone: nxs
-    # запас под surge-под при RollingUpdate (лимит 500m/384Mi)
-    quota: {cpu: 1, memory: 768Mi, storage: 128Mi}
+    # Recreate: второй под не нужен, поэтому запас — под лимит 1/768Mi и solver-под cert-manager
+    quota: {cpu: 2, memory: 1Gi, storage: 128Mi}
     postgres:
       enabled: true
       targetEnv: DRIVE_DB_DSN
@@ -36,6 +36,11 @@ envs:
           replicas: 1
           # liveness не должен зависеть от Postgres: /api/health ходит в БД
           probes: {path: /api/health, livenessPath: /health/live, timeoutSeconds: 5}
+          # Recreate: загрузка видео по ссылке (yt-dlp + ffmpeg) не терпит двух подов
+          # на одном cold-storage и требует места в памяти под процесс загрузчика.
+          strategy: Recreate
           resources:
-            requests: {cpu: 10m, memory: 48Mi}
-            limits: {cpu: 500m, memory: 384Mi}
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {cpu: 1, memory: 768Mi}
+          # временный каталог yt-dlp: скачивание и склейка потоков до записи в хранилище
+          emptyDirs: {tmp: /tmp}
