@@ -3,6 +3,15 @@ team: sre
 envs:
   prod:
     zone: grm
+    # Контур.Толк не отвечает на IP грм (соединение висит до таймаута), а
+    # Telegram Bot API с грм работает — поэтому только трафик Толка идёт через
+    # in-cluster tinyproxy на nxs (ns egress). isolate разрешает наружу лишь
+    # 80/443, а CNI матчит политику по post-DNAT-адресу: правило — по подам
+    # прокси, не по ClusterIP.
+    extraEgress:
+      - namespace: egress
+        podSelector: {app: egress-nxs}
+        ports: [8888]
     # потолок квоты — с запасом на два пода (2x500m/2Gi), иначе RollingUpdate
     # не влезает (FailedCreate exceeded quota) и каждая доставка требует scale 0/1
     quota: {cpu: 2, memory: 4Gi, storage: 128Mi}
@@ -41,6 +50,8 @@ envs:
           S3TG_BLOB_BACKEND: S3TG_BLOB_BACKEND
           # основной бэкенд записи: bot или ktalk (чтение идёт по locator'у)
           S3TG_BLOB_PRIMARY: S3TG_BLOB_PRIMARY
+          # прокси только для Толка; Telegram ходит напрямую
+          S3TG_KTALK_PROXY: S3TG_KTALK_PROXY
           # чаты Толка для чанков через запятую
           S3TG_KTALK_ROOM_IDS: S3TG_KTALK_ROOM_IDS
           S3TG_KTALK_CONCURRENCY: S3TG_KTALK_CONCURRENCY
