@@ -33,6 +33,9 @@ envs:
           # внешний адрес: redirect_uri OAuth и публичные ссылки /s/<token>
           DRIVE_BASE_URL: DRIVE_BASE_URL
           DRIVE_OIDC_CLIENT_ID: DRIVE_OIDC_CLIENT_ID
+          # логины администраторов через запятую; пустое значение значит «никого»,
+          # и тогда /admin/* отвечает 404 всем — страница статистики не нужна публике
+          DRIVE_ADMINS: DRIVE_ADMINS
         secrets:
           DRIVE_OIDC_CLIENT_SECRET: DRIVE_OIDC_CLIENT_SECRET
         values:
