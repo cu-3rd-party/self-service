@@ -32,8 +32,18 @@ envs:
           # квота Bot API
           S3TG_TELEGRAM_BOT_TOKENS: S3TG_TELEGRAM_BOT_TOKENS
           S3TG_TELEGRAM_CHAT_ID: S3TG_TELEGRAM_CHAT_ID
+          # архив в Контур.Толке: сессионный токен веб-клиента (живёт ~месяц,
+          # обновлять вместе с ротацией секрета)
+          S3TG_KTALK_SESSION: S3TG_KTALK_SESSION
+          # токен /admin/*: переключение основного бэкенда без перезапуска
+          S3TG_ADMIN_TOKEN: S3TG_ADMIN_TOKEN
         variables:
           S3TG_BLOB_BACKEND: S3TG_BLOB_BACKEND
+          # основной бэкенд записи: bot или ktalk (чтение идёт по locator'у)
+          S3TG_BLOB_PRIMARY: S3TG_BLOB_PRIMARY
+          # чаты Толка для чанков через запятую
+          S3TG_KTALK_ROOM_IDS: S3TG_KTALK_ROOM_IDS
+          S3TG_KTALK_CONCURRENCY: S3TG_KTALK_CONCURRENCY
           RUST_LOG: RUST_LOG
           # мультичат: чанки раскладываются по 8 чатам round-robin (упирается
           # в лимит сообщений каждого чата, а не в один общий)
