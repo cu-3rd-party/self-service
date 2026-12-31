@@ -51,6 +51,9 @@ envs:
           DRIVE_ADMINS: DRIVE_ADMINS
         secrets:
           DRIVE_OIDC_CLIENT_SECRET: DRIVE_OIDC_CLIENT_SECRET
+          # админка шлюза холодного хранилища: раскладка чанков в деталях файла
+          # и переключатель «куда пишутся новые чанки» на дашборде
+          S3TG_ADMIN_TOKEN: S3TG_ADMIN_TOKEN
         values:
           replicas: 1
           # liveness не должен зависеть от Postgres: /api/health ходит в БД
