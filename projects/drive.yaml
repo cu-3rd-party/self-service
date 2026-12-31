@@ -17,6 +17,19 @@ envs:
       # (~0.5% запросов) прилетает "unnamed prepared statement does not exist" и
       # пользователя выбрасывает из сессии. Под один под хватает прямого подключения.
       pooler: false
+      # Второй DSN на реплику рядом с подом: zone nxs, значит pg-grm-ro-local
+      # (Service с internalTrafficPolicy: Local). Ключ ложится в тот же Secret,
+      # envFrom отдаёт его поду как DRIVE_DB_DSN_RO: чтения идут за 0,1 мс
+      # вместо 38-40 мс до primary на grm, запись остаётся на primary.
+      read:
+        enabled: true
+        targetEnv: DRIVE_DB_DSN_RO
+      # Все хосты одной строкой: primary,ближайшая реплика,любая реплика.
+      # Приложение читает только DRIVE_DB_DSN_RO, строка нужна для разбора
+      # инцидента из пода (printenv) и на случай failover-цепочки.
+      hosts:
+        enabled: true
+        targetEnv: DRIVE_DB_HOSTS
     coldStorage:
       enabled: true
       targetEnvPrefix: COLD_
