@@ -20,7 +20,9 @@ module "postgres" {
   for_each  = { for k, e in local.environments : k => e if try(e.postgres.enabled, false) }
   name      = each.key
   namespace = module.project[each.key].namespace
-  config    = each.value.postgres
+  # зона нужна, чтобы выбрать хост чтения: ro-local есть только в зонах с репликой
+  zone   = try(each.value.zone, "nxs")
+  config = each.value.postgres
 }
 module "redis" {
   source    = "./modules/redis"

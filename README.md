@@ -267,12 +267,17 @@ namespace/pod и node. Произвольные идентификаторы з�
 | Postgres `targetEnv: DB_CONNSTRING`, `format: url` | `DB_CONNSTRING=postgresql://…` |
 | Postgres `format: npgsql` | `Host=…;Port=5432;Database=…;Username=…;Password=…;No Reset On Close=true` |
 | Postgres `simpleProtocol: true` | к url-DSN добавляется `?default_query_exec_mode=simple_protocol` |
+| Postgres `read: {enabled: true}` | `DATABASE_READ_URL` — тот же пользователь, хост чтения (ближайшая реплика) |
+| Postgres `hosts: {enabled: true}` | `DATABASE_HOSTS` — `pg-grm-rw…,pg-grm-ro-local…,pg-grm-ro…` одной строкой |
 | S3 `targetEnvPrefix: S3__` | `S3__ACCESS_KEY`, `S3__SECRET_KEY`, `S3__URL` (`https://storage.cu3rd.ru`), `S3__BUCKET_NAME` |
 | AI `targetEnvPrefix: AI__` | `AI__API_KEY`, `AI__BASE_URL` (`https://ai.cu3rd.ru/v1`), `AI__MODEL` при заданном `model` |
 | SMTP `targetEnvPrefix: SMTP_` | `SMTP_HOST` (`smtp.yandex.ru`), `SMTP_PORT` (`465`), `SMTP_USER` (`cu3rd.party@yandex.com`), `SMTP_PASSWORD` |
 | Redis `targetEnv: REDIS_URL` | `REDIS_URL=redis://:<пароль>@<имя>-redis.<namespace>.svc.cluster.local:6379/0` |
 
 Postgres — существующий кластер `pg-grm` и transaction pooler, независимо от зоны пода.
+Запись всегда идёт через primary, а `read`/`hosts` дают адрес ближайшей реплики:
+что это меняет, какие цифры и почему read-your-writes остаётся на приложении —
+[docs/postgres.md](docs/postgres.md).
 S3 — RustFS на https://storage.cu3rd.ru (grm), path-style, region `us-east-1`. Квота S3 задаётся в байтах. Доступы общие
 для приложений одного окружения; переменные ресурсов нельзя перекрыть mappings.
 Системные пароли лежат в Kubernetes Secrets и зашифрованном OpenTofu state, не в Git
