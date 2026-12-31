@@ -71,7 +71,7 @@ locals {
     var.config.read.host,
     contains(local.replica_zones, var.zone) ? local.ro_local : local.ro,
   )
-  read_url    = "postgresql://${local.database}:***@${local.read_host}:5432/${local.database}${local.query}"
+  read_url    = "postgresql://${local.database}:${random_password.db.result}@${local.read_host}:5432/${local.database}${local.query}"
   read_npgsql = "Host=${local.read_host};Port=5432;Database=${local.database};Username=${local.database};Password=${random_password.db.result};No Reset On Close=true"
   # Порт у всех хостов один (5432), поэтому в строке его нет: так она годится
   # и для libpq (host=a,b,c), и для Npgsql (Host=a,b,c). Порядок: primary
