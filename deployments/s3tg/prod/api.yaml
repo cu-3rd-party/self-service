@@ -3,7 +3,7 @@ tag: d204146d208a9d3cbab6fb4e2e7c5dbbc174e6bf
 env:
   S3TG_BLOB_BACKEND: bot,ktalk
   S3TG_BLOB_PRIMARY: ktalk
-  S3TG_KTALK_PROXY: http://egress-nxs.egress.svc.cluster.local:8888
+  S3TG_TELEGRAM_PROXY: socks5://egress-nxs-socks.egress.svc.cluster.local:1080
   S3TG_KTALK_ROOM_IDS: '!HgGKlgurdCeJJnmWyb:matrix-17.ktalk.ru'
   S3TG_KTALK_CONCURRENCY: "2"
   RUST_LOG: info

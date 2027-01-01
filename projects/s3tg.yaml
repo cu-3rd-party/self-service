@@ -2,16 +2,23 @@ name: s3tg
 team: sre
 envs:
   prod:
-    zone: grm
-    # Контур.Толк не отвечает на IP грм (соединение висит до таймаута), а
-    # Telegram Bot API с грм работает — поэтому только трафик Толка идёт через
-    # in-cluster tinyproxy на nxs (ns egress). isolate разрешает наружу лишь
-    # 80/443, а CNI матчит политику по post-DNAT-адресу: правило — по подам
-    # прокси, не по ClusterIP.
+    # home: домашний узел, домен едет на его WAN-адрес (dns.tf). С home Толк
+    # доступен напрямую (0,16 с против 0,09 с с nxs — прокси больше не нужен),
+    # а DC Telegram провайдер блокирует: TCP-SYN к 149.154.167.51:443 и
+    # 149.154.175.53:443 висит до таймаута. Поэтому наружу идёт только
+    # Telegram-трафик MTProto — через SOCKS5 на nxs (ns egress). isolate
+    # разрешает наружу лишь 80/443, а CNI матчит политику по post-DNAT-адресу:
+    # правило — по подам прокси, не по ClusterIP.
+    zone: home
     extraEgress:
       - namespace: egress
-        podSelector: {app: egress-nxs}
-        ports: [8888]
+        podSelector: {app: egress-nxs-socks}
+        ports: [1080]
+    # диск на том же узле ходит в шлюз по ClusterIP: ingress нужен по подам
+    # s3tg на порт контейнера (post-DNAT), а не по ClusterIP-порту 80
+    extraIngress:
+      - namespace: cu3rd-drive-prod
+        ports: [9000]
     # потолок квоты — с запасом на два пода (2x500m/2Gi), иначе RollingUpdate
     # не влезает (FailedCreate exceeded quota) и каждая доставка требует scale 0/1
     quota: {cpu: 2, memory: 4Gi, storage: 128Mi}
@@ -50,8 +57,9 @@ envs:
           S3TG_BLOB_BACKEND: S3TG_BLOB_BACKEND
           # основной бэкенд записи: bot или ktalk (чтение идёт по locator'у)
           S3TG_BLOB_PRIMARY: S3TG_BLOB_PRIMARY
-          # прокси только для Толка; Telegram ходит напрямую
-          S3TG_KTALK_PROXY: S3TG_KTALK_PROXY
+          # к Толку под ходит напрямую (см. zone выше), прокси только для Telegram:
+          # SOCKS5-выход с nxs, потому что провайдер home блокирует DC Telegram
+          S3TG_TELEGRAM_PROXY: S3TG_TELEGRAM_PROXY
           # чаты Толка для чанков через запятую
           S3TG_KTALK_ROOM_IDS: S3TG_KTALK_ROOM_IDS
           S3TG_KTALK_CONCURRENCY: S3TG_KTALK_CONCURRENCY

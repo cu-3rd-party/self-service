@@ -46,6 +46,20 @@ variable "cold_storage_url" {
   type        = string
   default     = "https://s3tg.cu3rd.ru"
 }
+variable "cold_storage_url_overrides" {
+  description = <<-EOT
+    Точки переопределения эндпоинта холодного хранилища по окружениям
+    ("<проект>-<env>" → URL). Нужны, когда клиент и шлюз живут на одном узле:
+    через публичный домен такой под ходил бы наружу и возвращался в Traefik
+    того же узла (hairpin). ClusterIP короче и не зависит от DNS/сертификата.
+    Доступ по ClusterIP требует egress-правила у клиента (extraEgress на
+    namespace s3tg) и ingress-правила у шлюза (extraIngress в projects/s3tg.yaml).
+  EOT
+  type        = map(string)
+  default = {
+    "drive-prod" = "http://s3tg-prod-api.cu3rd-s3tg-prod.svc.cluster.local"
+  }
+}
 variable "cold_storage_master" {
   description = "Master secret for derived ss-<bucket> keys; configured outside Git in /etc/cu3rd-self-service/runtime.env on nxs."
   type        = string

@@ -51,11 +51,12 @@ resource "terraform_data" "cold_storage_configuration" {
   }
 }
 module "cold_storage" {
-  source     = "./modules/cold_storage"
-  for_each   = local.cold_storage_environments
-  name       = each.key
-  namespace  = module.project[each.key].namespace
-  url        = var.cold_storage_url
+  source    = "./modules/cold_storage"
+  for_each  = local.cold_storage_environments
+  name      = each.key
+  namespace = module.project[each.key].namespace
+  # per-env override: клиент и шлюз на одном узле не должны ходить через публичный домен
+  url        = lookup(var.cold_storage_url_overrides, each.key, var.cold_storage_url)
   master     = var.cold_storage_master
   config     = each.value
   depends_on = [terraform_data.cold_storage_configuration]

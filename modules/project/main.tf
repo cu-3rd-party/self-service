@@ -43,12 +43,22 @@ variable "extra_egress" {
 }
 
 variable "extra_ingress" {
-  description = "Дополнительные ingress-правила isolate: [{cidr, ports}] — для hostPort-портов, принимающих трафик напрямую от внешних клиентов"
+  description = "Дополнительные ingress-правила isolate: {cidr, ports} — для hostPort-портов от внешних клиентов, либо {namespace, podSelector?, ports} — для подов других неймспейсов кластера (например, клиент шлюза по ClusterIP). CNI матчит по post-DNAT-адресу, поэтому порт — контейнера, а не ClusterIP."
   type = list(object({
-    cidr  = string
-    ports = list(number)
+    cidr        = optional(string)
+    namespace   = optional(string)
+    podSelector = optional(map(string))
+    ports       = list(number)
   }))
   default = []
+  validation {
+    condition     = alltrue([for e in var.extra_ingress : (e.cidr != null) != (e.namespace != null)])
+    error_message = "Нужно ровно одно назначение: cidr ИЛИ namespace."
+  }
+  validation {
+    condition     = alltrue([for e in var.extra_ingress : e.podSelector == null || e.namespace != null])
+    error_message = "podSelector имеет смысл только вместе с namespace."
+  }
 }
 
 variable "ssh_gateway" {
@@ -222,8 +232,19 @@ resource "kubernetes_network_policy_v1" "project" {
       iterator = extra
       content {
         from {
-          ip_block {
-            cidr = extra.value.cidr
+          dynamic "ip_block" {
+            for_each = extra.value.cidr != null ? [extra.value.cidr] : []
+            content { cidr = ip_block.value }
+          }
+          dynamic "namespace_selector" {
+            for_each = extra.value.namespace != null ? [extra.value.namespace] : []
+            content {
+              match_labels = { "kubernetes.io/metadata.name" = namespace_selector.value }
+            }
+          }
+          dynamic "pod_selector" {
+            for_each = extra.value.podSelector != null ? [extra.value.podSelector] : []
+            content { match_labels = pod_selector.value }
           }
         }
         dynamic "ports" {
