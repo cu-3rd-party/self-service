@@ -1,8 +1,9 @@
-# Семейное дерево: pxc1984/family-tree, статика (разметка + styles.css + ES-модули js/).
-# Данные семьи живут только в браузере (IndexedDB) — на сервере нет ни БД, ни томов.
+# Семейное дерево: pxc1984/family-tree. Один домен, два приложения:
+# backend на /api (Go, chi+xorm) и frontend на / (nginx, разметка + ES-модули).
+# Деревья и связи — в Postgres pg-grm, фотографии — в S3 storage.cu3rd.ru.
 # Домен — во ВНЕШНЕЙ зоне ysapunova.ru: валидатор пускает имена под ней (config.ExtraZones),
 # а A-запись заведена руками — terraform ведёт только cu3rd.ru (см. dns.tf).
-# Образ публичный (пакет pxc1984/family-tree-frontend), pull-секрет не нужен.
+# Образы публичные (пакеты pxc1984/family-tree-backend и -frontend), pull-секрет не нужен.
 # Ключ приложения = скоуп репозитория: CI собирает family-tree-<скоуп> и доставляет сюда.
 name: family-tree
 team: members
@@ -10,8 +11,39 @@ envs:
   prod:
     zone: grm
     # запас под surge-под и HTTP-01 solver cert-manager (100m/64Mi)
-    quota: {cpu: 1, memory: 256Mi, storage: 128Mi}
+    quota: {cpu: 2, memory: 512Mi, storage: 128Mi}
+    # деревья и связи; драйвер бекенд выводит из префикса DSN
+    postgres:
+      enabled: true
+      targetEnv: DB_DSN
+      format: url
+    # фотографии; доступы окружения (ключ ss-family-tree-prod) видят только свой бакет
+    s3:
+      enabled: true
+      targetEnvPrefix: S3__
+      quotaBytes: 2147483648
     apps:
+      backend:
+        repo: pxc1984/family-tree
+        image: git.cu3rd.ru/pxc1984/family-tree-backend
+        tag: initial
+        ingress:
+          - domain: family-tree.ysapunova.ru
+            targetPort: 8080
+            paths: [/api]
+        # SECRET_KEY — подпись JWT, SIGNUP_CODE — код приглашения при регистрации
+        secrets:
+          SECRET_KEY: SECRET_KEY
+          SIGNUP_CODE: SIGNUP_CODE
+        values:
+          replicas: 1
+          # readiness пингует БД, liveness — нет: кросс-зонный hiccup Postgres
+          # иначе превращается в рестарт-цикл
+          probes: {path: /api/health, livenessPath: /api/live}
+          resources:
+            # загрузка фото до 8 МиБ разбирается в памяти
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 300m, memory: 256Mi}
       frontend:
         repo: pxc1984/family-tree
         image: git.cu3rd.ru/pxc1984/family-tree-frontend
