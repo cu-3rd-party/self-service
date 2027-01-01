@@ -14,7 +14,7 @@ envs:
       web:
         repo: pxc1984/family-tree
         image: git.cu3rd.ru/pxc1984/family-tree
-        tag: e55f10a3ac7aafa03361b1e230c70fef0d67b0c4
+        tag: f09457d8fd094f96fa4cdcbcc041295d4af30a01
         port: 8080
         ingress:
           - domain: family-tree.ysapunova.ru
