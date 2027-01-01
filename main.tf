@@ -62,15 +62,17 @@ module "cold_storage" {
   depends_on = [terraform_data.cold_storage_configuration]
 }
 # The LiteLLM admin key is already in the cluster (delivered with ai-gateway), so nothing is configured on nxs.
+# Ключ читаем ВСЕГДА, даже когда ни у одного проекта нет блока ai: — иначе
+# провайдер остаётся без ключа, и удаление последнего litellm_key падает с
+# 401 «No api key passed in»: убрать ИИ становится невозможно.
 data "kubernetes_secret_v1" "litellm" {
-  count = length([for e in local.environments : 1 if try(e.ai.enabled, false)]) > 0 ? 1 : 0
   metadata {
     namespace = split("/", var.litellm_key_secret)[0]
     name      = split("/", var.litellm_key_secret)[1]
   }
 }
 locals {
-  litellm_master_key = length(data.kubernetes_secret_v1.litellm) > 0 ? data.kubernetes_secret_v1.litellm[0].data["LITELLM_MASTER_KEY"] : ""
+  litellm_master_key = try(data.kubernetes_secret_v1.litellm.data["LITELLM_MASTER_KEY"], "")
 }
 module "ai" {
   source    = "./modules/ai"
