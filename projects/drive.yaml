@@ -18,6 +18,10 @@ envs:
     extraEgress:
       - namespace: cu3rd-s3tg-prod
         ports: [9000]
+      # yt-dlp (загрузка по ссылке) с домашнего узла YouTube недоступен: провайдер
+      # рвёт TLS к youtube.com, поэтому загрузчик ходит через egress-прокси на nxs.
+      - namespace: egress
+        ports: [8888]
     postgres:
       enabled: true
       targetEnv: DRIVE_DB_DSN
@@ -60,6 +64,8 @@ envs:
           # логины администраторов через запятую; пустое значение значит «никого»,
           # и тогда /admin/* отвечает 404 всем — страница статистики не нужна публике
           DRIVE_ADMINS: DRIVE_ADMINS
+          # адрес egress-прокси для yt-dlp; пусто — прямое соединение
+          DRIVE_FETCH_PROXY: DRIVE_FETCH_PROXY
         secrets:
           DRIVE_OIDC_CLIENT_SECRET: DRIVE_OIDC_CLIENT_SECRET
           # админка шлюза холодного хранилища: раскладка чанков в деталях файла
