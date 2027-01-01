@@ -8,7 +8,10 @@ envs:
       enabled: true
       targetEnv: DATABASE_URL
       format: url
-    ai: {budgetUsd: 2, budgetPeriod: 15d, tpm: 100000, enabled: true}
+    # Ключ к самому себе не нужен, а вредит: provider litellm читает
+    # litellm_key при каждом apply, и когда шлюз погашен — получает 503,
+    # refresh падает и валит apply ВСЕХ проектов. Убрали блок, чтобы
+    # ai-gateway можно было держать с replicas 0.
     apps:
       litellm:
         repo: cu3rd/ai-gateway
