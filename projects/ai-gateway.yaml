@@ -31,7 +31,7 @@ envs:
         variables:
           PROXY_ADMIN_ID: PROXY_ADMIN_ID
         values:
-          replicas: 1
+          replicas: 0
           strategy: Recreate
           probes: {path: /health/liveliness}
           emptyDirs:

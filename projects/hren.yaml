@@ -29,7 +29,7 @@ envs:
           REDIS_URL: REDIS_URL
           HREN_EMBEDDINGS_PROVIDER: HREN_EMBEDDINGS_PROVIDER
         values:
-          replicas: 1
+          replicas: 0
           # бот в polling-режиме и Redis в контейнере: две копии одновременно нельзя
           strategy: Recreate
           # приватный пакет pxc1984/hren — pull-секрет запечатан под ns/имя релиза
