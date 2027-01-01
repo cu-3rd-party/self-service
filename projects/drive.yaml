@@ -66,11 +66,17 @@ envs:
           DRIVE_ADMINS: DRIVE_ADMINS
           # адрес egress-прокси для yt-dlp; пусто — прямое соединение
           DRIVE_FETCH_PROXY: DRIVE_FETCH_PROXY
+          # чат и egress-прокси для предупреждения о сроке сессии холодного
+          # хранилища: с домашнего узла Telegram напрямую недоступен
+          DRIVE_TG_CHAT_ID: DRIVE_TG_CHAT_ID
+          DRIVE_TG_PROXY: DRIVE_TG_PROXY
         secrets:
           DRIVE_OIDC_CLIENT_SECRET: DRIVE_OIDC_CLIENT_SECRET
           # админка шлюза холодного хранилища: раскладка чанков в деталях файла
           # и переключатель «куда пишутся новые чанки» на дашборде
           S3TG_ADMIN_TOKEN: S3TG_ADMIN_TOKEN
+          # бот, которым диск пишет предупреждения о сроке токена Толка
+          DRIVE_TG_BOT_TOKEN: DRIVE_TG_BOT_TOKEN
         values:
           replicas: 1
           # liveness не должен зависеть от Postgres: /api/health ходит в БД
