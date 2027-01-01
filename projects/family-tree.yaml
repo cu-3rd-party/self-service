@@ -1,0 +1,27 @@
+# Семейное дерево: pxc1984/family-tree, статика (единственный index.html в nginx).
+# Данные семьи живут только в браузере (IndexedDB) — на сервере нет ни БД, ни томов.
+# Домен — во ВНЕШНЕЙ зоне ysapunova.ru: валидатор пускает имена под ней (config.ExtraZones),
+# а A-запись заведена руками — terraform ведёт только cu3rd.ru (см. dns.tf).
+# Образ публичный (пакет pxc1984/family-tree), pull-секрет не нужен.
+name: family-tree
+team: members
+envs:
+  prod:
+    zone: grm
+    # запас под surge-под и HTTP-01 solver cert-manager (100m/64Mi)
+    quota: {cpu: 1, memory: 256Mi, storage: 128Mi}
+    apps:
+      web:
+        repo: pxc1984/family-tree
+        image: git.cu3rd.ru/pxc1984/family-tree
+        tag: e55f10a3ac7aafa03361b1e230c70fef0d67b0c4
+        port: 8080
+        ingress:
+          - domain: family-tree.ysapunova.ru
+            targetPort: 8080
+        values:
+          replicas: 1
+          probes: {path: /healthz}
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
