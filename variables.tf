@@ -57,7 +57,8 @@ variable "cold_storage_url_overrides" {
   EOT
   type        = map(string)
   default = {
-    "drive-prod" = "http://s3tg-prod-api.cu3rd-s3tg-prod.svc.cluster.local"
+    "drive-prod"       = "http://s3tg-prod-api.cu3rd-s3tg-prod.svc.cluster.local"
+    "family-tree-prod" = "http://s3tg-prod-api.cu3rd-s3tg-prod.svc.cluster.local"
   }
 }
 variable "cold_storage_master" {
