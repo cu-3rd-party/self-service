@@ -31,10 +31,11 @@ envs:
           - domain: family-tree.ysapunova.ru
             targetPort: 8080
             paths: [/api]
-        # SECRET_KEY — подпись JWT, SIGNUP_CODE — код приглашения при регистрации
+        # SECRET_KEY — подпись JWT. SIGNUP_CODE намеренно не задан: заданный код
+        # включает гейт регистрации, а сайт открыт — зарегистрироваться и завести
+        # дерево может любой посетитель
         secrets:
           SECRET_KEY: SECRET_KEY
-          SIGNUP_CODE: SIGNUP_CODE
         values:
           replicas: 1
           # readiness пингует БД, liveness — нет: кросс-зонный hiccup Postgres
