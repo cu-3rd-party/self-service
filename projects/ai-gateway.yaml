@@ -34,11 +34,9 @@ envs:
         variables:
           PROXY_ADMIN_ID: PROXY_ADMIN_ID
         values:
-          # 1, а не 0: этот проект держит тот самый LiteLLM, к которому ходят
-          # `litellm_key` ВСЕХ проектов. При нуле реплик любая попытка refresh
-          # получает от `ai.cu3rd.ru` 503 «no available server», apply падает
-          # целиком и доставки всех проектов замирают.
-          replicas: 1
+          # Снова 0: самоссылочного litellm_key больше нет, поэтому refresh
+          # больше не ходит в шлюз и apply проходит при погашенных репликах.
+          replicas: 0
           strategy: Recreate
           probes: {path: /health/liveliness}
           emptyDirs:
