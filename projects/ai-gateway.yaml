@@ -34,12 +34,10 @@ envs:
         variables:
           PROXY_ADMIN_ID: PROXY_ADMIN_ID
         values:
-          # Держим 1: у остальных проектов Terraform управляет ключами LiteLLM,
-          # и provider читает их по ai.cu3rd.ru на каждом плане. Пока шлюз
-          # погашен, refresh получает 503 и валит apply всех проектов.
-          # Выключить ИИ можно только вместе с ключами (убрать блоки ai:)
-          # или с отказом от refresh — отдельной задачей.
-          replicas: 1
+          # ИИ выключен: блоков ai: у проектов больше нет, litellm_key в стейте
+          # не осталось, поэтому refresh не ходит в шлюз и нулевые реплики не
+          # валят apply остальных проектов.
+          replicas: 0
           strategy: Recreate
           probes: {path: /health/liveliness}
           emptyDirs:
