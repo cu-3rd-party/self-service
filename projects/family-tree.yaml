@@ -20,10 +20,17 @@ envs:
       targetEnv: DB_DSN
       format: url
     # фотографии; доступы окружения (ключ ss-family-tree-prod) видят только свой бакет
+    # фотографии; доступы окружения (ключ ss-family-tree-prod) видят только свой бакет
     s3:
       enabled: true
       targetEnvPrefix: S3__
       quotaBytes: 2147483648
+    # холодный архив s3tg для переезда: фото и видео дешевле по месту, бакет без квоты
+    # (обычный s3 в 2 ГиБ уже упёрся в потолок). Сначала заливаем объекты сюда,
+    # потом переключаем бекенд на этот префикс — так ссылки не отваливаются
+    coldStorage:
+      enabled: true
+      targetEnvPrefix: COLD_
     apps:
       backend:
         repo: pxc1984/family-tree
