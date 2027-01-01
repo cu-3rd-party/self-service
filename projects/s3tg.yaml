@@ -19,6 +19,8 @@ envs:
     extraIngress:
       - namespace: cu3rd-drive-prod
         ports: [9000]
+      - namespace: cu3rd-family-tree-prod
+        ports: [9000]
     # потолок квоты — с запасом на два пода (2x500m/2Gi), иначе RollingUpdate
     # не влезает (FailedCreate exceeded quota) и каждая доставка требует scale 0/1
     quota: {cpu: 2, memory: 4Gi, storage: 128Mi}
