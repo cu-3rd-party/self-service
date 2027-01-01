@@ -19,6 +19,12 @@ envs:
       enabled: true
       targetEnv: DB_DSN
       format: url
+      # lib/pq шлёт параметризованные запросы безымянными prepared statements, а
+      # pgbouncer 1.26 с max_prepared_statements переписывает их: под нагрузкой
+      # (пачка фото в дереве) прилетает "bind message supplies 2 parameters, but
+      # prepared statement "" requires 1" и часть картинок отдаётся с 500.
+      # Витрина небольшая, одного прямого подключения хватает.
+      pooler: false
     # фотографии и видео в холодном архиве s3tg: дешевле по месту и без квоты
     # (обычный s3 в 2 ГиБ уже упёрся в потолок). Чтение идёт через Telegram,
     # поэтому первая выдача файла медленнее — дальше работает кэш браузера.
