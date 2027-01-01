@@ -5,9 +5,19 @@ name: drive
 team: sre
 envs:
   prod:
-    zone: nxs
+    # home: домашний узел, домен едет на его WAN-адрес (dns.tf). Рядом с подом
+    # есть реплика pg-grm (pg-grm-3 на home), поэтому чтения остаются локальными
+    # через pg-grm-ro-local; запись идёт на primary на grm по wg.
+    zone: home
     # Recreate: второй под не нужен, поэтому запас — под лимит 1/768Mi и solver-под cert-manager
     quota: {cpu: 2, memory: 1Gi, storage: 128Mi}
+    # шлюз холодного хранилища живёт на том же узле, поэтому диск ходит в него по
+    # ClusterIP (COLD_URL из cold_storage_url_overrides), а не через публичный домен.
+    # CNI матчит политику по post-DNAT-адресу: правило — по подам s3tg, порт
+    # контейнера 9000, а не по ClusterIP.
+    extraEgress:
+      - namespace: cu3rd-s3tg-prod
+        ports: [9000]
     postgres:
       enabled: true
       targetEnv: DRIVE_DB_DSN
@@ -17,8 +27,9 @@ envs:
       # (~0.5% запросов) прилетает "unnamed prepared statement does not exist" и
       # пользователя выбрасывает из сессии. Под один под хватает прямого подключения.
       pooler: false
-      # Второй DSN на реплику рядом с подом: zone nxs, значит pg-grm-ro-local
-      # (Service с internalTrafficPolicy: Local). Ключ ложится в тот же Secret,
+      # Второй DSN на реплику рядом с подом: зона home входит в replica_zones,
+      # значит pg-grm-ro-local (Service с internalTrafficPolicy: Local) отдаёт
+      # реплику pg-grm-3 на том же узле. Ключ ложится в тот же Secret,
       # envFrom отдаёт его поду как DRIVE_DB_DSN_RO: чтения идут за 0,1 мс
       # вместо 38-40 мс до primary на grm, запись остаётся на primary.
       read:
