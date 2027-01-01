@@ -1,10 +1,13 @@
 locals {
+  # Записи заводятся только в зоне cu3rd.ru (единственная, на которую у платформы есть
+  # токен). Имена под внешними зонами (config.ExtraZones валидатора — ysapunova.ru)
+  # обслуживаются вручную: Cloudflare отверг бы чужое имя, и apply падал бы целиком.
   ingress_domains = flatten([for env in values(local.environments) : [
     for app in values(try(env.apps, {})) : [
       for domain in concat([for route in try(app.ingress, []) : route.domain], try(app.host, "") != "" ? [app.host] : []) : {
         domain = domain
         zone   = try(env.zone, "nxs")
-      }
+      } if can(regex("(^|\\.)cu3rd\\.ru$", domain))
     ]
   ]])
   # Multiple paths/apps may share a domain within an environment; one A record.
