@@ -53,6 +53,10 @@ envs:
           # архив в Контур.Толке: сессионный токен веб-клиента (живёт ~месяц,
           # обновлять вместе с ротацией секрета)
           S3TG_KTALK_SESSION: S3TG_KTALK_SESSION
+          # архив в документах ВКонтакте: бессрочный токен с правом docs.
+          # Чанк = документ в «Избранном» (до 96 МиБ на чанк), ссылка на чтение
+          # подписанная и протухает, поэтому в locator'е живёт пара owner_id/doc_id.
+          S3TG_VK_TOKEN: S3TG_VK_TOKEN
           # токен /admin/*: переключение основного бэкенда без перезапуска
           S3TG_ADMIN_TOKEN: S3TG_ADMIN_TOKEN
         variables:
@@ -65,6 +69,10 @@ envs:
           # чаты Толка для чанков через запятую
           S3TG_KTALK_ROOM_IDS: S3TG_KTALK_ROOM_IDS
           S3TG_KTALK_CONCURRENCY: S3TG_KTALK_CONCURRENCY
+          # ВК: peer_id чата, куда уходят документы (свой user_id = «Избранное»),
+          # и сколько чанков одного объекта заливать одновременно
+          S3TG_VK_PEER_ID: S3TG_VK_PEER_ID
+          S3TG_VK_CONCURRENCY: S3TG_VK_CONCURRENCY
           RUST_LOG: RUST_LOG
           # мультичат: чанки раскладываются по 8 чатам round-robin (упирается
           # в лимит сообщений каждого чата, а не в один общий)
