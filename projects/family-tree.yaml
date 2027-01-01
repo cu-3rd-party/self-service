@@ -11,7 +11,9 @@ envs:
   prod:
     zone: grm
     # запас под surge-под и HTTP-01 solver cert-manager (100m/64Mi)
-    quota: {cpu: 2, memory: 512Mi, storage: 128Mi}
+    # 768Mi: деплой идёт rolling update, и на время выката одновременно живут
+    # два бекенда (256Mi+256Mi) плюс фронтенд (64Mi) — в 512Mi новый под не создаётся
+    quota: {cpu: 2, memory: 768Mi, storage: 128Mi}
     # деревья и связи; драйвер бекенд выводит из префикса DSN
     postgres:
       enabled: true
