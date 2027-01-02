@@ -1,0 +1,27 @@
+# Отчёт по реверс-инжинирингу outdigital.ru (pxc1984/outdigital-re): статика отчёта.
+# Образ — nginx с HTML, собранным из markdown при сборке (python:3-alpine + markdown).
+# Пакет образа публичный (namespace pxc1984), pull-секрет не нужен.
+# Домен нужен владельцу, чтобы читать отчёт с телефона и проверять выкатку.
+name: outdigital-re
+team: sre
+envs:
+  prod:
+    # статика без состояния: grm (на nxs держим control-plane и память)
+    zone: grm
+    # запас под surge-под RollingUpdate и solver cert-manager (100m/64Mi)
+    quota: {cpu: 1, memory: 512Mi, storage: 128Mi}
+    apps:
+      site:
+        repo: pxc1984/outdigital-re
+        image: git.cu3rd.ru/pxc1984/outdigital-re
+        tag: initial
+        port: 8080
+        ingress:
+          - domain: outdigital-re.cu3rd.ru
+            targetPort: 8080
+        values:
+          replicas: 1
+          probes: {path: /healthz}
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
