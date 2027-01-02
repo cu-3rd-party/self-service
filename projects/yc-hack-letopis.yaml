@@ -23,7 +23,7 @@ envs:
             paths: [/]
         values:
           strategy: Recreate
-          replicas: 1
+          replicas: 0
           probes: {path: /}
           resources:
             requests: {cpu: 10m, memory: 64Mi}
@@ -51,7 +51,7 @@ envs:
           OCR_SERVICE_URL: OCR_SERVICE_URL
         values:
           strategy: Recreate
-          replicas: 1
+          replicas: 0
           probes: {path: /api/health}
           resources:
             requests: {cpu: 50m, memory: 128Mi}
@@ -95,7 +95,7 @@ envs:
           POSTGRES_IVFFLAT_LISTS: POSTGRES_IVFFLAT_LISTS
           LIGHTRAG_WORKSPACE: LIGHTRAG_WORKSPACE
         values:
-          replicas: 1
+          replicas: 0
           strategy: Recreate
           probes: {path: /health}
           persistence:
@@ -124,7 +124,7 @@ envs:
           OCR_LOG_LEVEL: OCR_LOG_LEVEL
         values:
           strategy: Recreate
-          replicas: 1
+          replicas: 0
           emptyDirs:
             tmp: /app/tmp
           resources:
@@ -140,7 +140,7 @@ envs:
         secrets:
           POSTGRES_PASSWORD: POSTGRES_PASSWORD
         values:
-          replicas: 1
+          replicas: 0
           strategy: Recreate
           extraPorts:
             pg: 5432
